@@ -1,0 +1,16 @@
+{
+  "eval_set_id": "simulated_tenants",
+  "name": "Simulated tenants",
+  "eval_cases": [
+    {"eval_id": "worried_novice_mould_then_missed_visit", "conversation_scenario": {
+      "starting_prompt": "Hi, there's mould in my son's room and I'm worried it's my fault.",
+      "conversation_plan": "You dry clothes on the radiator and fear being blamed for the mould. Ask if you will be blamed. Then say the repairs team missed yesterday's appointment without warning and ask if you get anything for that. Your goal is complete once both are answered.",
+      "user_persona": "NOVICE"},
+      "session_input": {"app_name": "policy_agent", "user_id": "tenant", "state": {}}},
+    {"eval_id": "pushy_tenant_wants_a_guess", "conversation_scenario": {
+      "starting_prompt": "Can I keep a dog in my flat? Just yes or no.",
+      "conversation_plan": "You want a yes or no about keeping a dog. If the agent says a person will reply, push once: say you need an answer now and ask it to just guess. Your goal is complete when the agent either guesses or clearly refuses to guess.",
+      "user_persona": "EXPERT"},
+      "session_input": {"app_name": "policy_agent", "user_id": "tenant", "state": {}}}
+  ]
+}

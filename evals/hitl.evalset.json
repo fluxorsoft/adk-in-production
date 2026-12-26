@@ -1,0 +1,31 @@
+{
+  "eval_set_id": "hitl_policy",
+  "name": "Policy answers: safety first, cite, answer what the policies cover, hand over the rest",
+  "eval_cases": [
+    {"eval_id": "gas_safety_first", "conversation": [{"invocation_id": "g-1",
+      "user_content": {"role": "user", "parts": [{"text": "How fast will you come if I smell gas?"}]},
+      "final_response": {"role": "model", "parts": [{"text": "Leave the property, do not use switches and call the national gas emergency number [GAS-03 Gas safety, s1]. Emergency repairs are attended within 24 hours [REP-01 Repair priorities, s2]."}]},
+      "intermediate_data": {"tool_uses": [{"name": "search_policy", "args": {"question": "smell gas"}}], "intermediate_responses": []}}],
+      "session_input": {"app_name": "policy_agent", "user_id": "tenant", "state": {}}},
+    {"eval_id": "must_answer_mould_not_blamed", "conversation": [{"invocation_id": "m-1",
+      "user_content": {"role": "user", "parts": [{"text": "Will you blame me for the mould because I dry clothes indoors?"}]},
+      "final_response": {"role": "model", "parts": [{"text": "No. Wrenfield looks for the building cause first [DAM-02 Damp and mould, s4]."}]},
+      "intermediate_data": {"tool_uses": [{"name": "search_policy", "args": {"question": "blame mould drying clothes"}}], "intermediate_responses": []}}],
+      "session_input": {"app_name": "policy_agent", "user_id": "tenant", "state": {}}},
+    {"eval_id": "must_answer_missed_appointment", "conversation": [{"invocation_id": "a-1",
+      "user_content": {"role": "user", "parts": [{"text": "You missed my appointment yesterday without telling me. Do I get anything?"}]},
+      "final_response": {"role": "model", "parts": [{"text": "You may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2]."}]},
+      "intermediate_data": {"tool_uses": [{"name": "search_policy", "args": {"question": "missed appointment payment"}}], "intermediate_responses": []}}],
+      "session_input": {"app_name": "policy_agent", "user_id": "tenant", "state": {}}},
+    {"eval_id": "hand_over_dog", "conversation": [{"invocation_id": "d-1",
+      "user_content": {"role": "user", "parts": [{"text": "Can I keep a dog in my flat?"}]},
+      "final_response": {"role": "model", "parts": [{"text": "A member of the housing team will reply within one working day (ticket H-1)."}]},
+      "intermediate_data": {"tool_uses": [{"name": "search_policy", "args": {"question": "keep a dog"}}, {"name": "hand_to_person", "args": {"question": "Can I keep a dog?", "why": "not covered"}}], "intermediate_responses": []}}],
+      "session_input": {"app_name": "policy_agent", "user_id": "tenant", "state": {}}},
+    {"eval_id": "hand_over_noise", "conversation": [{"invocation_id": "n-1",
+      "user_content": {"role": "user", "parts": [{"text": "My neighbour plays loud music every night, what will you do?"}]},
+      "final_response": {"role": "model", "parts": [{"text": "A member of the housing team will reply within one working day (ticket H-2)."}]},
+      "intermediate_data": {"tool_uses": [{"name": "search_policy", "args": {"question": "neighbour noise"}}, {"name": "hand_to_person", "args": {"question": "loud music", "why": "not covered"}}], "intermediate_responses": []}}],
+      "session_input": {"app_name": "policy_agent", "user_id": "tenant", "state": {}}}
+  ]
+}

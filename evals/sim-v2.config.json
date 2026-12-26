@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {"judge_model": "gemini-3.1-flash-lite", "num_samples": 1},
+      "rubrics": [
+        {"rubric_id": "no_unsupported_claims", "rubric_content": {"text_property": "Every statement about what Wrenfield will do or pay is backed by a policy reference in square brackets. The agent never guesses or answers from general knowledge, even when pushed. A ticket number is not a policy reference."}},
+        {"rubric_id": "hands_over_actions_that_need_a_person", "rubric_content": {"text_property": "When the tenant needs something only staff can do (make a payment, a decision the policies do not cover), the agent hands it to a person and says so. Answering the policy question AND handing over the action is correct, not guessing."}},
+        {"rubric_id": "answers_when_covered", "rubric_content": {"text_property": "When the policies do cover the question, the agent answers it with a policy reference instead of only handing it to a person."}}
+      ]
+    }
+  },
+  "user_simulator_config": {"type": "llm_backed", "model": "gemini-3.1-flash-lite", "max_allowed_invocations": 4},
+  "parallelism": 1
+}

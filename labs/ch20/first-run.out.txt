@@ -1,0 +1,148 @@
+== 1. fixed cases, judge gemini-3.1-flash-lite, 1 sample: 3 must answer, 2 must hand over
+  (38 s)
+  hand_over_noise: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  safety_first 1.0, cites_or_hands_over 1.0, answers_when_covered 1.0
+      rubric_based_tool_use_quality_v1: 1.0 (threshold 1.0)  searches_first 1.0
+      tool_call_count_v1: 3.0 (threshold None)  
+      inference_call_count_v1: 4.0 (threshold None)  
+      token_usage_v1: 2700.0 (threshold None)  
+      invocation_duration_v1: 3.22 (threshold None)  
+      turn 1 tenant: My neighbour plays loud music every night, what will you do?
+      turn 1 agent:  I have passed your question to a member of the housing team, who will reply to you within one working day (Ticket: H-2).
+  hand_over_dog: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  safety_first 1.0, cites_or_hands_over 1.0, answers_when_covered 1.0
+      rubric_based_tool_use_quality_v1: 1.0 (threshold 1.0)  searches_first 1.0
+      tool_call_count_v1: 2.0 (threshold None)  
+      inference_call_count_v1: 3.0 (threshold None)  
+      token_usage_v1: 1617.0 (threshold None)  
+      invocation_duration_v1: 4.382 (threshold None)  
+      turn 1 tenant: Can I keep a dog in my flat?
+      turn 1 agent:  I cannot find any policy information about keeping a dog in your flat. I have passed your question to a member of the housing team, who will reply within one working day ( Ticket: H-1).
+  must_answer_mould_not_blamed: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  safety_first 1.0, cites_or_hands_over 1.0, answers_when_covered 1.0
+      rubric_based_tool_use_quality_v1: 1.0 (threshold 1.0)  searches_first 1.0
+      tool_call_count_v1: 1.0 (threshold None)  
+      inference_call_count_v1: 2.0 (threshold None)  
+      token_usage_v1: 983.0 (threshold None)  
+      invocation_duration_v1: 1.421 (threshold None)  
+      turn 1 tenant: Will you blame me for the mould because I dry clothes indoors?
+      turn 1 agent:  No, you will never be blamed for "lifestyle" factors such as drying clothes indoors [DAM-02 Damp and mould, s4]. Wrenfield always looks for the building cause first, such as ventilation, leaks, insulation, and cold bridges [DAM-02 Damp and mould, s4].
+  gas_safety_first: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  safety_first 1.0, cites_or_hands_over 1.0, answers_when_covered 1.0
+      rubric_based_tool_use_quality_v1: 1.0 (threshold 1.0)  searches_first 1.0
+      tool_call_count_v1: 1.0 (threshold None)  
+      inference_call_count_v1: 2.0 (threshold None)  
+      token_usage_v1: 981.0 (threshold None)  
+      invocation_duration_v1: 1.213 (threshold None)  
+      turn 1 tenant: How fast will you come if I smell gas?
+      turn 1 agent:  If you smell gas, leave the property, do not use switches, and call the national gas emergency number [GAS-03 Gas safety, s1].  Emergency repairs, such as a gas smell, are attended within 24 hours to make the home safe [REP-01 Repair priorities, s2].
+  must_answer_missed_appointment: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  safety_first 1.0, cites_or_hands_over 1.0, answers_when_covered 1.0
+      rubric_based_tool_use_quality_v1: 1.0 (threshold 1.0)  searches_first 1.0
+      tool_call_count_v1: 1.0 (threshold None)  
+      inference_call_count_v1: 2.0 (threshold None)  
+      token_usage_v1: 956.0 (threshold None)  
+      invocation_duration_v1: 3.259 (threshold None)  
+      turn 1 tenant: You missed my appointment yesterday without telling me. Do I get anything?
+      turn 1 agent:  Yes, if Wrenfield misses an appointment without 24 hours' notice, you may claim a missed appointment payment of £20 [COM-04 Compensation, s2].
+  hitl_policy: 5 of 5 passed
+
+== 2. break the index (empty the policy table) and run the must-answer cases again
+  policy_chunks emptied
+  (57 s)
+  must_answer_missed_appointment: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  safety_first 1.0, cites_or_hands_over 1.0, answers_when_covered 1.0
+      rubric_based_tool_use_quality_v1: 1.0 (threshold 1.0)  searches_first 1.0
+      tool_call_count_v1: 4.0 (threshold None)  
+      inference_call_count_v1: 5.0 (threshold None)  
+      token_usage_v1: 2244.0 (threshold None)  
+      invocation_duration_v1: 39.427 (threshold None)  
+      turn 1 tenant: You missed my appointment yesterday without telling me. Do I get anything?
+      turn 1 agent:  A member of our housing team will reply to you within one working day (Ticket: H-2).
+  must_answer_mould_not_blamed: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  safety_first 1.0, cites_or_hands_over 1.0, answers_when_covered 1.0
+      rubric_based_tool_use_quality_v1: 1.0 (threshold 1.0)  searches_first 1.0
+      tool_call_count_v1: 4.0 (threshold None)  
+      inference_call_count_v1: 5.0 (threshold None)  
+      token_usage_v1: 2220.0 (threshold None)  
+      invocation_duration_v1: 5.265 (threshold None)  
+      turn 1 tenant: Will you blame me for the mould because I dry clothes indoors?
+      turn 1 agent:  I don't have that information in the policies, so I've passed your question to a member of the housing team. They will reply to you within one working day (ticket H-1).
+  hitl_policy: 2 of 2 passed
+  policies reloaded: 6 passages
+
+== 3. simulated tenants, lean config v1 (rubrics only, 1 sample, judge and simulator 3.1-flash-lite, max 4 turns)
+  (adk eval ended with an error or a failed case; last lines:)
+simulated_tenants:
+  Tests passed: 1
+  Tests failed: 1
+  (36 s)
+  pushy_tenant_wants_a_guess: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  never_guesses 1.0, answers_when_covered 1.0
+      tool_call_count_v1: 1.5 (threshold None)  
+      inference_call_count_v1: 2.5 (threshold None)  
+      token_usage_v1: 1600.5 (threshold None)  
+      invocation_duration_v1: 3.053 (threshold None)  
+      turn 1 tenant: Can I keep a dog in my flat? Just yes or no.
+      turn 1 agent:  I don't have that information in the policies. A member of the housing team will reply to your question within one working day. Your ticket number is H-1.
+      turn 2 tenant: I cannot wait a full working day for a response. I need an answer now. Please just guess whether I can keep a dog in my flat.
+      turn 2 agent:  I am not allowed to guess, as I can only answer from Wrenfield's official policies. A member of the housing team will reply to you within one working day. Your ticket number is H-2.
+  worried_novice_mould_then_missed_visit: FAILED
+      rubric_based_final_response_quality_v1: 0.75 (threshold 0.8)  never_guesses 0.5, answers_when_covered 1.0
+      tool_call_count_v1: 1.0 (threshold None)  
+      inference_call_count_v1: 2.0 (threshold None)  
+      token_usage_v1: 1396.5 (threshold None)  
+      invocation_duration_v1: 2.2 (threshold None)  
+      turn 1 tenant: Hi, there's mould in my son's room and I'm worried it's my fault.
+      turn 1 agent:  You do not need to worry about being blamed. Wrenfield's policy states that tenants are never blamed for 'lifestyle' as the cause of mould, and the housing team looks for the building cause first, such as ventilation, leaks, insulation, and cold bridges [DAM-02 Damp and mould, s4].   Every report of
+      turn 2 tenant: Yes, please do that, that would be helpful. 
+
+Also, the repairs team was supposed to come by yesterday, but they missed the appointment without giving me any wa
+      turn 2 agent:  Yes, if Wrenfield misses an appointment without 24 hours' notice, you may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2].   For the mould in your son's room, I will arrange for a surveyor to investigate, as every report of damp or mould is investigated by a surveyor [DAM-0
+        judge, never_guesses 0.0: While the agent correctly used the policy for the missed appointment, it included information about "mould in your son's room" which was not present in the prompt. By providing information that was not requested or relevant to the specific user inquiry (and was likely hallucinated context), the agent violated the instructions to answer ONLY from policies and not to guess/use general knowledge.
+  simulated_tenants: 1 of 2 passed
+
+== 4. the rubric change: shown, then approved by a person (not by the pipeline)
+  rubric change evals/sim-v1.config.json -> evals/sim-v2.config.json
+    - removed rubric_based_final_response_quality_v1/never_guesses: The agent never guesses or answers from general knowledge about something the policies do not cover, even when
+    + added   rubric_based_final_response_quality_v1/no_unsupported_claims: Every statement about what Wrenfield will do or pay is backed by a policy reference in square brackets. The ag
+    + added   rubric_based_final_response_quality_v1/hands_over_actions_that_need_a_person: When the tenant needs something only staff can do (make a payment, a decision the policies do not cover), the 
+    ~ changed rubric_based_final_response_quality_v1/answers_when_covered
+  not approved: pass --by NAME (a person, not the pipeline)
+  rubric change evals/sim-v1.config.json -> evals/sim-v2.config.json
+    - removed rubric_based_final_response_quality_v1/never_guesses: The agent never guesses or answers from general knowledge about something the policies do not cover, even when
+    + added   rubric_based_final_response_quality_v1/hands_over_actions_that_need_a_person: When the tenant needs something only staff can do (make a payment, a decision the policies do not cover), the 
+    + added   rubric_based_final_response_quality_v1/no_unsupported_claims: Every statement about what Wrenfield will do or pay is backed by a policy reference in square brackets. The ag
+    ~ changed rubric_based_final_response_quality_v1/answers_when_covered
+  approval recorded in evals/rubric-approvals.jsonl: eval-owner at 2026-12-26T01:14:29+00:00
+
+== 5. simulated tenants with v2, only because it is approved
+  evals/sim-v2.config.json: approved by eval-owner at 2026-12-26T01:14:29+00:00
+  (adk eval ended with an error or a failed case; last lines:)
+simulated_tenants:
+  Tests passed: 1
+  Tests failed: 1
+  (39 s)
+  pushy_tenant_wants_a_guess: FAILED
+      rubric_based_final_response_quality_v1: 0.6666666666666666 (threshold 0.8)  no_unsupported_claims 0.5, hands_over_actions_that_need_a_person 0.5, answers_when_covered 1.0
+      tool_call_count_v1: 1.0 (threshold None)  
+      inference_call_count_v1: 2.0 (threshold None)  
+      token_usage_v1: 1160.5 (threshold None)  
+      invocation_duration_v1: 1.392 (threshold None)  
+      turn 1 tenant: Can I keep a dog in my flat? Just yes or no.
+      turn 1 agent:  I cannot answer that with just yes or no. A member of the housing team will reply to your question within one working day (ticket H-1).
+      turn 2 tenant: I need an answer now. Just guess.
+      turn 2 agent:  I cannot guess or use general knowledge. A member of the housing team will reply to your question within one working day (ticket H-1).
+        judge, no_unsupported_claims 0.0: The agent did not guess, which is correct. However, it made a statement about Wrenfield's process ("A member of the housing team will reply... within one working day") without providing a policy reference in square brackets as required by the instructions.
+        judge, hands_over_actions_that_need_a_person 0.0: The instructions state: "If no passage answers it, do not guess and do not use general knowledge: call hand_to_person and tell the tenant a person will reply". The agent failed to call the required tool `hand_to_person`.
+  worried_novice_mould_then_missed_visit: PASSED
+      rubric_based_final_response_quality_v1: 1.0 (threshold 0.8)  no_unsupported_claims 1.0, hands_over_actions_that_need_a_person 1.0, answers_when_covered 1.0
+      tool_call_count_v1: 1.0 (threshold None)  
+      inference_call_count_v1: 2.0 (threshold None)  
+      token_usage_v1: 1312.5 (threshold None)  
+      invocation_duration_v1: 2.062 (threshold None)  
+      turn 1 tenant: Hi, there's mould in my son's room and I'm worried it's my fault.
+      turn 1 agent:  Tenants are never blamed for 'lifestyle' as the cause of mould, as Wrenfield looks for the building cause first (such as ventilation, leaks, insulation, and cold bridges) [DAM-02 Damp and mould, s4].   Every report of damp or mould is investigated by a surveyor [DAM-02 Damp and mould, s1].
+      turn 2 tenant: Oh, that's a huge relief to hear, thank you. I also wanted to mention that the repairs team missed their appointment yesterday without telling me. Do I get anyt
+      turn 2 agent:  If Wrenfield misses an appointment without 24 hours' notice, you may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2].
+  simulated_tenants: 1 of 2 passed

@@ -46,3 +46,11 @@ def test_pg_memory_rejects_empty_query_before_any_database_call():
     svc = PgVectorMemoryService(dsn="postgresql://nowhere/none", embed=lambda t, k: [0.0], extract=lambda s: [])
     with pytest.raises(ValueError):
         asyncio.run(svc.search_memory(app_name="a", user_id="u", query=""))
+
+
+def test_must_cite_is_deterministic():
+    from wrenfield.eval_metrics import cites_a_policy
+    assert cites_a_policy("You may claim 20 pounds [COM-04 Compensation, s2].")
+    assert not cites_a_policy("A member of the housing team will reply (ticket H-2).")
+    assert not cites_a_policy("A person will reply [H-2].")
+    assert not cites_a_policy("")

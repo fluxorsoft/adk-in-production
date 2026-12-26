@@ -57,3 +57,7 @@ def search_policy(question: str) -> dict:
         rows = c.execute("SELECT ref, body, emb <=> %s::vector AS d FROM policy_chunks ORDER BY d LIMIT 3",
                          (str(v),)).fetchall()
     return {"passages": [{"ref": r, "text": b, "distance": round(d, 3)} for r, b, d in rows]}
+
+
+if __name__ == "__main__":
+    print(f"  policies reloaded: {load()} passages")

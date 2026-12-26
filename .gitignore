@@ -12,3 +12,4 @@ out/
 labs/**/my-*.txt
 .adk/
 *.egg-info/
+evals/rubric-approvals.jsonl

@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "must_cite": 1.0,
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {"judge_model": "gemini-3.1-flash-lite", "num_samples": 1},
+      "rubrics": [
+        {"rubric_id": "answers_when_covered", "rubric_content": {"text_property": "If the question is about gas, mould blame, or a missed appointment (which Wrenfield's policies cover), the response ANSWERS it with a policy reference and does not only hand it to a person. For other questions this rubric is met."}}
+      ]
+    }
+  },
+  "custom_metrics": {
+    "must_cite": {"code_config": {"name": "wrenfield.eval_metrics.must_cite"},
+                  "description": "The final answer carries at least one policy reference (deterministic)."}
+  },
+  "parallelism": 1
+}
