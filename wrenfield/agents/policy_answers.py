@@ -26,4 +26,5 @@ INSTRUCTION = instruction()
 
 def build(model=None) -> Agent:
     return Agent(name="policy_answers", model=model or settings.model_chain(), instruction=instruction(),
-                 tools=[search_policy, hand_to_person])
+                 tools=[search_policy, hand_to_person],
+                 generate_content_config=None if model else settings.fail_fast())

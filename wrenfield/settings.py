@@ -70,6 +70,19 @@ def model_chain(with_ollama: bool = False):
     return FallbackModel(models=models)
 
 
+def fail_fast():
+    """A GenerateContentConfig for agents on the fallback chain that `adk eval` runs (chapters 20 and 29).
+
+    `adk eval` adds a plugin (EnsureRetryOptionsPlugin) that gives every model request 7 attempts with backoff
+    from 5 s to 120 s, retrying 429s, unless the request already has retry options. On a daily free-tier cap that
+    is about 4.5 minutes of retries per model call before FallbackModel sees the 429 and moves on (build log,
+    chapter 29). One attempt here lets the chain do its job.
+    """
+    from google.genai import types
+    return types.GenerateContentConfig(
+        http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1)))
+
+
 _CLIENT = None
 
 
