@@ -1,0 +1,89 @@
+# README from nothing on a fresh Ubuntu 24.04 Spot VM (e2-standard-8, europe-west2), 26 Dec 2026 00:10 UTC:
+# git clone, bash scripts/preflight.sh, bash scripts/up.sh (apt-get step before this took 65 s)
+00:10:04
+c65d98f README: from nothing to a running lab, free-tier limits, clean-up
+preflight on Linux x86_64
+OK    docker 29.1.3 is running
+OK    docker compose 2.40.3
+OK    memory Docker can use: 31.3 GiB (need 8 for all four services)
+OK    CPUs for Docker: 8
+OK    free disk here: 42 GB (need 20)
+OK    python 3.12
+OK    python venv module
+OK    ffmpeg (chapter 14, voice)
+OK    port 5432 is free
+OK    port 8180 is free
+OK    port 11434 is free
+OK    port 16686 is free
+OK    port 4318 is free
+OK    Gemini API key present (/home/lab/.env.aistudio; not printed)
+OK    internet: https://generativelanguage.googleapis.com/ answers (404)
+OK    internet: https://registry.ollama.ai/ answers (404)
+OK    internet: https://pypi.org/simple/ answers (200)
+preflight: ready
+--- up
+python packages ready in 72 s (google-adk 2.17.1)
+ keycloak Pulling 
+ postgres Pulling 
+ jaeger Pulling 
+ ollama Pulling 
+ jaeger Pulled 
+ keycloak Pulled 
+ postgres Pulled 
+ ollama Pulled 
+images pulled in 63 s
+postgres ready in 25 s
+keycloak ready in 46 s
+ollama model ready in 12 s
+lab up in 193 s
+SERVICE    STATUS                    PORTS
+jaeger     Up 36 seconds             5778-5779/tcp, 9411/tcp, 13132-13133/tcp, 14250/tcp, 127.0.0.1:4317-4318->4317-4318/tcp, 127.0.0.1:16686->16686/tcp, 14268/tcp
+keycloak   Up 36 seconds             8080/tcp, 8443/tcp, 9000/tcp, 127.0.0.1:8180->8180/tcp
+ollama     Up 36 seconds             127.0.0.1:11434->11434/tcp
+postgres   Up 36 seconds (healthy)   127.0.0.1:5432->5432/tcp
+README fresh run: 194 s
+00:13:18
+00:10:04
+c65d98f README: from nothing to a running lab, free-tier limits, clean-up
+preflight on Linux x86_64
+OK    docker 29.1.3 is running
+OK    docker compose 2.40.3
+OK    memory Docker can use: 31.3 GiB (need 8 for all four services)
+OK    CPUs for Docker: 8
+OK    free disk here: 42 GB (need 20)
+OK    python 3.12
+OK    python venv module
+OK    ffmpeg (chapter 14, voice)
+OK    port 5432 is free
+OK    port 8180 is free
+OK    port 11434 is free
+OK    port 16686 is free
+OK    port 4318 is free
+OK    Gemini API key present (/home/lab/.env.aistudio; not printed)
+OK    internet: https://generativelanguage.googleapis.com/ answers (404)
+OK    internet: https://registry.ollama.ai/ answers (404)
+OK    internet: https://pypi.org/simple/ answers (200)
+preflight: ready
+--- up
+python packages ready in 72 s (google-adk 2.17.1)
+ keycloak Pulling 
+ postgres Pulling 
+ jaeger Pulling 
+ ollama Pulling 
+ jaeger Pulled 
+ keycloak Pulled 
+ postgres Pulled 
+ ollama Pulled 
+images pulled in 63 s
+postgres ready in 25 s
+keycloak ready in 46 s
+ollama model ready in 12 s
+lab up in 193 s
+SERVICE    STATUS                    PORTS
+jaeger     Up 36 seconds             5778-5779/tcp, 9411/tcp, 13132-13133/tcp, 14250/tcp, 127.0.0.1:4317-4318->4317-4318/tcp, 127.0.0.1:16686->16686/tcp, 14268/tcp
+keycloak   Up 36 seconds             8080/tcp, 8443/tcp, 9000/tcp, 127.0.0.1:8180->8180/tcp
+ollama     Up 36 seconds             127.0.0.1:11434->11434/tcp
+postgres   Up 36 seconds (healthy)   127.0.0.1:5432->5432/tcp
+README fresh run: 194 s
+00:13:18
+

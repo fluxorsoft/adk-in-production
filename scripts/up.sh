@@ -15,7 +15,7 @@ if [ ! -d .venv ]; then python3 -m venv .venv 2>/dev/null || python -m venv .ven
 py -m pip install -q --upgrade pip
 # requirements.lock was made on Linux; if it does not install here (Windows, macOS), install from pyproject.toml
 if ! py -m pip install -q -r requirements.lock; then py -m pip install -q -e ".[dev]"; fi
-py -m pip install -q -e . --no-deps
+py -m pip install -q -e . --no-deps 2>/dev/null
 echo "python packages ready in $(( $(now) - t )) s ($(py -c 'import google.adk; print("google-adk", google.adk.__version__)'))"
 
 t=$(now)
@@ -30,7 +30,7 @@ for _ in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8180/realms/mast
 echo "keycloak ready in $(( $(now) - t )) s"
 if [ "$OLLAMA" = 1 ]; then
   t=$(now)
-  dc exec -T ollama ollama pull "${WRENFIELD_OLLAMA_MODEL:-qwen2.5:3b}" >/dev/null
+  dc exec -T ollama ollama pull "${WRENFIELD_OLLAMA_MODEL:-qwen2.5:3b}" >/dev/null 2>&1
   echo "ollama model ready in $(( $(now) - t )) s"
 fi
 echo "lab up in $(( $(now) - T0 )) s"
