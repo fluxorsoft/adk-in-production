@@ -44,6 +44,12 @@ An accepted change is applied only by `approve`, after the guard checks it again
 the gate ran. Commit the changed file together with `improve/approvals.jsonl`. `approve.out.txt` and
 `measure.out.txt` here are the recorded decisions.
 
+**Who made the recorded decisions.** No human did. The lab's build process ran `approve` itself, standing in for the
+person, under the placeholder name `lab-author`, so that one complete cycle could be recorded. The decisions and their
+reasons are kept exactly as made, including the acceptance that turned out wrong (below). In your own system the
+approver must be a named person on a list of allowed approvers, checked before any accepted change is deployed (this
+lab does not have that check); a stand-in's approval is only a draft, and a stand-in never uses a real person's name.
+
 ## Did the accepted change work?
 
 `bash labs/ch29/empty-index.sh` empties the policy index and judges the must-answer cases under the rubric before
