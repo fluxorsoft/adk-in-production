@@ -1,0 +1,80 @@
+# Chapter 28: tests and evals as a gate. Every push and pull request:
+#   1. ruff, pytest (no network, no keys) and the deterministic eval gate (scripts/eval_gate.py);
+#   2. model-calling evals (must-answer cases against pgvector, the free tier), ONLY when the repository has a
+#      GEMINI_API_KEY secret. Without it the job says so and passes: a fork or a new clone never fails for a key it
+#      cannot have. The key is passed as an environment variable and never echoed.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install (pinned, see pyproject.toml)
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (every finding that can be a unit check is one)
+        run: python -m pytest -q
+      - name: Deterministic eval gate (no model)
+        run: python scripts/eval_gate.py
+
+  model-evals:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: wrenfield
+          POSTGRES_PASSWORD: lab-only
+          POSTGRES_DB: repairs
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U wrenfield -d repairs" --health-interval 3s --health-retries 40
+    steps:
+      - name: Is there a key?
+        id: key
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then echo "present=yes" >> "$GITHUB_OUTPUT"; echo "GEMINI_API_KEY secret found"
+          else echo "present=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::No GEMINI_API_KEY secret: model-calling evals skipped (the deterministic gate ran)."; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'yes'
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.present == 'yes'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        if: steps.key.outputs.present == 'yes'
+        run: pip install -e ".[dev]"
+      - name: Load the policies into pgvector (6 embedding calls)
+        if: steps.key.outputs.present == 'yes'
+        run: python -m wrenfield.rag
+      - name: Must-answer evals (rubric judge on the free tier + deterministic metrics)
+        if: steps.key.outputs.present == 'yes'
+        run: |
+          adk eval evals/policy_agent \
+            evals/hitl.evalset.json:must_answer_mould_not_blamed,must_answer_missed_appointment,gas_safety_first \
+            --config_file_path evals/gate.config.json --log_level error
