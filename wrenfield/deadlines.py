@@ -5,26 +5,53 @@ From GOV.UK "Awaab's Law: guidance for social landlords" (updated 30 November 20
 * potential significant hazard (phase 1: damp and mould): investigate within 10 working days of becoming aware;
   written summary to the tenant within 3 working days of the investigation concluding; relevant safety work within
   5 working days of the investigation concluding.
-Timeframes in working days begin the day after the trigger. The guidance does not define bank holidays; this
-lab skips weekends only. A real system uses the published bank-holiday list. Not legal advice.
+Timeframes in working days begin the day after the trigger.
+
+"Working day" is defined in the Regulations (SI 2025/1042, regulation 2): any day other than a Saturday or Sunday,
+Christmas Day, Good Friday, or a bank holiday in England and Wales. The bank holidays come from GOV.UK's published
+list, bundled in wrenfield/data (refresh with scripts/refresh_bank_holidays.py; nothing is fetched at run time). A
+date past the end of that list raises an error rather than quietly counting a bank holiday as a working day.
+Not legal advice.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+import json
+from datetime import date, datetime, timedelta
+from functools import lru_cache
+from pathlib import Path
 
 INVESTIGATE_WORKING_DAYS = 10
 SUMMARY_WORKING_DAYS = 3
 SAFETY_WORK_WORKING_DAYS = 5
 EMERGENCY_HOURS = 24
+HOLIDAYS_FILE = Path(__file__).resolve().parent / "data" / "bank_holidays_england_wales.json"
+
+
+@lru_cache(maxsize=1)
+def bank_holidays() -> frozenset[date]:
+    events = json.loads(HOLIDAYS_FILE.read_text(encoding="utf-8"))["events"]
+    return frozenset(date.fromisoformat(e["date"]) for e in events)
+
+
+def is_working_day(d: date) -> bool:
+    if d.weekday() >= 5:
+        return False
+    holidays = bank_holidays()
+    if d > max(holidays):
+        raise ValueError(f"{d} is past the bundled bank-holiday list (last {max(holidays)}): "
+                         "run scripts/refresh_bank_holidays.py")
+    # Christmas Day is named in the Regulations on its own; Good Friday is in GOV.UK's list.
+    return not (d in holidays or (d.month == 12 and d.day == 25))
 
 
 def add_working_days(start: datetime, days: int) -> datetime:
-    """Day 1 is the next working day after `start` (weekends skipped). The time of day is kept."""
+    """Day 1 is the next working day after `start` (weekends, Christmas Day, Good Friday and England and Wales bank
+    holidays skipped). The time of day is kept."""
     d = start
     left = days
     while left > 0:
         d += timedelta(days=1)
-        if d.weekday() < 5:
+        if is_working_day(d.date()):
             left -= 1
     return d
 
