@@ -1,0 +1,63 @@
+"""Settings for the labs: the Gemini API key, the model chain for the free tier, and the local services.
+
+The key is read from the first of: the environment, `.env` in the repo root, `~/.env.aistudio`. It is never printed.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+REPO = Path(__file__).resolve().parents[1]
+for _env in (REPO / ".env", Path.home() / ".env.aistudio"):
+    if _env.exists():
+        load_dotenv(_env, override=False)
+os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+# With both GEMINI_API_KEY and GOOGLE_API_KEY set, google-genai warns and uses GOOGLE_API_KEY. Keep one.
+if os.environ.get("GEMINI_API_KEY") and os.environ.get("GOOGLE_API_KEY"):
+    os.environ.pop("GOOGLE_API_KEY")
+
+MODEL = os.environ.get("WRENFIELD_MODEL", "gemini-3.5-flash-lite")
+FALLBACK_MODEL = os.environ.get("WRENFIELD_FALLBACK_MODEL", "gemini-3.1-flash-lite")
+OLLAMA_MODEL = os.environ.get("WRENFIELD_OLLAMA_MODEL", "qwen2.5:3b")
+OLLAMA_BASE = os.environ.get("OLLAMA_BASE", "http://127.0.0.1:11434")
+# The judge and the simulated tenant run on a different model from the agent (chapter 20).
+JUDGE_MODEL = os.environ.get("WRENFIELD_JUDGE_MODEL", "gemini-3.1-flash-lite")
+
+PG_PASSWORD = os.environ.get("WRENFIELD_PG_PASSWORD", "lab-only")
+PG_DSN = f"postgresql://wrenfield:{PG_PASSWORD}@127.0.0.1:5432/repairs"
+DB_URL = f"postgresql+asyncpg://wrenfield:{PG_PASSWORD}@127.0.0.1:5432/repairs"   # ADK sessions
+JAEGER_UI = "http://127.0.0.1:16686"
+OTLP_TRACES = "http://127.0.0.1:4318/v1/traces"
+KEYCLOAK = "http://127.0.0.1:8180"
+KEYCLOAK_ADMIN_PASSWORD = os.environ.get("WRENFIELD_KC_ADMIN_PASSWORD", "lab-only")
+
+EMBED_MODEL = os.environ.get("WRENFIELD_EMBED_MODEL", "gemini-embedding-2")
+EMBED_DIM = 768
+WORK = REPO / "out"   # git-ignored: memory databases, audio, eval results
+WORK.mkdir(exist_ok=True)
+
+
+def has_key() -> bool:
+    return bool(os.environ.get("GEMINI_API_KEY"))
+
+
+def ollama():
+    """The local model through LiteLLM: no key, no internet, slow on a CPU."""
+    from google.adk.models.lite_llm import LiteLlm
+    return LiteLlm(model=f"ollama_chat/{OLLAMA_MODEL}", api_base=OLLAMA_BASE)
+
+
+def model_chain(with_ollama: bool = False):
+    """The free-tier chain: MODEL, then FALLBACK_MODEL (only 429 and 5xx move on), then Ollama if asked.
+
+    Without a key, Ollama alone.
+    """
+    from google.adk.models import FallbackModel
+    if not has_key():
+        return ollama()
+    models: list = [MODEL, FALLBACK_MODEL]
+    if with_ollama:
+        models.append(ollama())
+    return FallbackModel(models=models)

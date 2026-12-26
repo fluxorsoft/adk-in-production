@@ -1,0 +1,37 @@
+"""The repository itself: pins, ports, no secrets, no dashes the style guide forbids."""
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_pins():
+    text = (ROOT / "pyproject.toml").read_text()
+    assert '"google-adk[db,eval]==2.17.1"' in text
+    assert '"opentelemetry-exporter-otlp-proto-http==1.45.2"' in text   # adk 2.17.1 pins otel <= 1.45.2
+    for line in re.findall(r'^\s+"([^"]+)",?$', text, re.M):
+        assert "==" in line, f"unpinned dependency: {line}"
+
+
+def test_every_compose_port_is_local_only():
+    compose = (ROOT / "local" / "compose.yaml").read_text()
+    ports = re.findall(r'"(\S+:\d+:\d+)"', compose)
+    assert ports and all(p.startswith("127.0.0.1:") for p in ports)
+    assert ":latest" not in compose
+
+
+def _tracked():
+    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    return [ROOT / f for f in out if (ROOT / f).is_file()]
+
+
+def test_no_keys_and_no_dashes_in_tracked_files():
+    key = re.compile(r"AIza[0-9A-Za-z_\-]{35}")
+    for f in _tracked():
+        if f.suffix in (".wav", ".png", ".pcm"):
+            continue
+        body = f.read_text(encoding="utf-8", errors="ignore")
+        assert not key.search(body), f"API key in {f}"
+        if f.name not in ("LICENSE",):
+            assert "\u2014" not in body and "\u2013" not in body, f"em or en dash in {f}"

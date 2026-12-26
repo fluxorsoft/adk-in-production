@@ -11,3 +11,4 @@ __pycache__/
 out/
 labs/**/my-*.txt
 .adk/
+*.egg-info/
