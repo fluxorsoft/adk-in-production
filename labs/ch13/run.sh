@@ -15,5 +15,5 @@ print("  RetryConfig fields:", ", ".join(RetryConfig.model_fields))
 print("  Runner.run_async options:", ", ".join(p for p in inspect.signature(Runner.run_async).parameters if p != "self"))
 print("  Runner has rewind_async:", hasattr(Runner, "rewind_async"), "| ResumabilityConfig:", list(ResumabilityConfig.model_fields))
 PY
-say "six behaviours, live"
+say "seven behaviours, live"
 py labs/ch13/longjobs.py 2>&1 | grep -v "EXPERIMENTAL\|^  check()"

@@ -5,7 +5,7 @@
   Runner.run_async options: user_id, session_id, invocation_id, new_message, state_delta, run_config, yield_user_message, abort_signal
   Runner has rewind_async: True | ResumabilityConfig: ['is_resumable']
 
-=== six behaviours, live
+=== seven behaviours, live
 == 1. fan-out with ctx.run_node
     [dispatch] 3 contractors notified in parallel in 1.0 s (one at a time would take 3 s)
     (1.0 s)
@@ -44,6 +44,13 @@
 
 == 6. resume the cancelled invocation by its id (App with ResumabilityConfig(is_resumable=True))
     (1.2 s)
-    cancelled at pages_done=3; resuming invocation e-8700cf24...
+    cancelled at pages_done=3; resuming invocation e-3d4a8b1b...
     (0.0 s)
     after resume: pages_done=3, last message: 'write the report'
+
+== 7. resume after a FAILED step (the letter service is down, then back)
+    adk log: Node execution failed with exception
+    adk log: Root node letters failed.
+    first run FAILED: ConnectionError: the letter service is down
+    (0.0 s)
+    after resume: state={'recorded': True, 'letter': 'sent'}; steps run in order: ['record_job', 'send_letter', 'send_letter']

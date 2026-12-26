@@ -6,6 +6,7 @@
   4. rerun_on_resume: a step that asks a person, then runs again with the answer in ctx.resume_inputs
   5. cancel: abort_signal stops an invocation part-way; what is left in the session
   6. resume: the cancelled invocation run again by its invocation_id, in an App marked resumable
+  7. resume after a FAILED step: the same call carries on from the failed step, earlier steps are not rerun
 """
 import asyncio
 import logging
@@ -89,6 +90,24 @@ async def long_report(ctx: Context):
     yield Event(message="report finished")
 
 
+OUTSIDE_DOWN = [True]
+RUNS = []
+
+
+@node
+async def record_job(ctx: Context):
+    RUNS.append("record_job")
+    yield Event(state={"recorded": True})
+
+
+@node
+async def send_letter(ctx: Context):
+    RUNS.append("send_letter")
+    if OUTSIDE_DOWN[0]:
+        raise ConnectionError("the letter service is down")
+    yield Event(state={"letter": "sent"}, message="letter sent")
+
+
 async def run(wf, msg, **kw):
     svc = InMemorySessionService()
     r = Runner(node=wf, app_name=wf.name, session_service=svc)
@@ -149,3 +168,24 @@ async def main():
 
 
 asyncio.run(main())
+
+
+async def resume_after_failure():
+    print("\n== 7. resume after a FAILED step (the letter service is down, then back)")
+    app = App(name="letters", root_agent=Workflow(name="letters", edges=[("START", record_job, send_letter)]),
+              resumability_config=ResumabilityConfig(is_resumable=True))
+    svc = InMemorySessionService()
+    r = Runner(app=app, session_service=svc)
+    s = await svc.create_session(app_name="letters", user_id="u")
+    try:
+        await turn(r, "u", s.id, text("record and write"), quiet=True)
+    except Exception as e:   # noqa: BLE001
+        print(f"    first run FAILED: {type(e).__name__}: {e}")
+    s = await svc.get_session(app_name="letters", user_id="u", session_id=s.id)
+    OUTSIDE_DOWN[0] = False
+    await turn(r, "u", s.id, None, quiet=True, invocation_id=s.events[-1].invocation_id)
+    s = await svc.get_session(app_name="letters", user_id="u", session_id=s.id)
+    print(f"    after resume: state={dict(s.state)}; steps run in order: {RUNS}")
+
+
+asyncio.run(resume_after_failure())
