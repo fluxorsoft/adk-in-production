@@ -1,0 +1,49 @@
+
+=== what ADK 2.17.1 has for long jobs (read from the installed source)
+  node(...) options: name, rerun_on_resume, retry_config, timeout, parallel_worker, max_parallel_workers, auth_config, require_confirmation, parameter_binding
+  RetryConfig fields: max_attempts, initial_delay, max_delay, backoff_factor, jitter, exceptions
+  Runner.run_async options: user_id, session_id, invocation_id, new_message, state_delta, run_config, yield_user_message, abort_signal
+  Runner has rewind_async: True | ResumabilityConfig: ['is_resumable']
+
+=== six behaviours, live
+== 1. fan-out with ctx.run_node
+    [dispatch] 3 contractors notified in parallel in 1.0 s (one at a time would take 3 s)
+    (1.0 s)
+
+== 2. retry_config: fails twice, works on the third attempt
+    flaky_supplier attempt 1
+    adk log: Node execution failed with exception
+    adk log: Node flaky_supplier failed and is being retried locally. Note: retry count is not persisted across resuming.
+    flaky_supplier attempt 2
+    adk log: Node execution failed with exception
+    adk log: Node flaky_supplier failed and is being retried locally. Note: retry count is not persisted across resuming.
+    flaky_supplier attempt 3
+    [supplier] supplier booked on attempt 3
+    (0.6 s)
+    gaps between attempts: [0.2, 0.4] s
+
+== 3. timeout: a step slower than its limit, retried once, then the workflow fails
+    slow_survey_system attempt 1 (limit 1.0 s, takes 3 s)
+    adk log: Node execution failed with exception
+    adk log: Node slow_survey_system failed and is being retried locally. Note: retry count is not persisted across resuming.
+    slow_survey_system attempt 2 (limit 1.0 s, takes 3 s)
+    adk log: Node execution failed with exception
+    adk log: Root node survey failed.
+    turn FAILED: NodeTimeoutError: Node 'slow_survey_system' timed out after 1.0 seconds.
+    gave up after 2.1 s
+
+== 4. rerun_on_resume: ask a person, then run again with the answer
+    [access] call adk_request_input({'interruptId': 'access-1', 'payload': None, 'message': 'Which morning can the contractor get in?', 'response_schema': None})
+    (0.0 s)
+    [access] access agreed: Tuesday 8am
+    (0.0 s)
+
+== 5. cancel with abort_signal after 1.2 s
+    (1.2 s)
+    after cancel: pages_done=3, events kept=5
+
+== 6. resume the cancelled invocation by its id (App with ResumabilityConfig(is_resumable=True))
+    (1.2 s)
+    cancelled at pages_done=3; resuming invocation e-8700cf24...
+    (0.0 s)
+    after resume: pages_done=3, last message: 'write the report'
