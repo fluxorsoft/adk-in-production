@@ -66,15 +66,16 @@ def candidate(p: Proposal) -> tuple[str, str, str]:
         old = (ROOT / INSTRUCTION_PATH).read_text(encoding="utf-8")
         return INSTRUCTION_PATH, old, p.new_text.strip() + "\n"
     old = (ROOT / RUBRIC_PATH).read_text(encoding="utf-8")
-    cfg = json.loads(old)
-    found = False
-    for c in cfg["criteria"].values():
-        for r in (c.get("rubrics", []) if isinstance(c, dict) else []):
-            if r["rubric_id"] == p.rubric_id:
-                r["rubric_content"]["text_property"], found = p.new_text.strip(), True
-    if not found:   # a new rubric_id would add a rubric: the guard refuses a change of shape
-        crit = cfg["criteria"]["rubric_based_final_response_quality_v1"]
-        crit["rubrics"].append({"rubric_id": p.rubric_id or "new", "rubric_content": {"text_property": p.new_text}})
+    current = current_rubrics()
+    if p.rubric_id in current:
+        # Replace only that rubric's text in the file as written, so the person approving sees a one-line diff,
+        # not the whole file reformatted (build log, chapter 29).
+        before = json.dumps(current[p.rubric_id], ensure_ascii=False)
+        if old.count(before) == 1:
+            return RUBRIC_PATH, old, old.replace(before, json.dumps(p.new_text.strip(), ensure_ascii=False))
+    cfg = json.loads(old)   # a new rubric_id would add a rubric: the guard refuses a change of shape
+    crit = cfg["criteria"]["rubric_based_final_response_quality_v1"]
+    crit["rubrics"].append({"rubric_id": p.rubric_id or "new", "rubric_content": {"text_property": p.new_text}})
     return RUBRIC_PATH, old, json.dumps(cfg, indent=2) + "\n"
 
 
