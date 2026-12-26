@@ -1,0 +1,149 @@
+
+=== A. gas smell at 14 Example Road: the surveyor APPROVES
+  session 1175283509531508736 (create on the deployed agent: 0.3 s)
+    [classify] {"category":"emergency","reason":"A strong smell of gas and a hissing sound indicates an active gas leak, presenting an imminent risk to health and safety."}
+    [triage] Emergency job raised: make safe by 2026-12-27T02:11+00:00 (24 hours).
+    [triage] PAUSE adk_request_input
+    (2.7 s)
+
+=== B. black mould, a child with asthma, at 16 Example Road: the surveyor REJECTS
+  session 5786969527958896640 (create on the deployed agent: 0.3 s)
+    [classify] {"category":"damp_and_mould","reason":"The report specifically concerns spreading black mould in a bedroom."}
+    [triage] Damp and mould job raised: surveyor to investigate by 2027-01-12 (10 working days).
+    [triage] PAUSE adk_request_input
+    (5.1 s)
+
+=== C. water through a light fitting at 18 Example Road: NOBODY answers
+  session 2670478585818513408 (create on the deployed agent: 0.3 s)
+    [classify] {"category":"emergency","reason":"Water dripping through a light fitting poses an immediate electrical and fire hazard."}
+    [triage] Emergency job raised: make safe by 2026-12-27T02:11+00:00 (24 hours).
+    [triage] PAUSE adk_request_input
+    (4.0 s)
+
+=== the surveyor's inbox, read from get_session (camelCase JSON)
+  naive (snake_case only) inbox: 0 job(s) waiting for a surveyor
+  fixed (both spellings) inbox: 3 job(s) waiting for a surveyor
+
+=== answers, each from a new process
+  new process: 1 pause(s) waiting in session 11752835...
+  surveyor-07 answers 'approve'
+    [triage] Job closed after sign-off by surveyor-07.
+    (0.4 s)
+  new process: 1 pause(s) waiting in session 57869695...
+  surveyor-07 answers 'reject'
+    [triage] Sign-off rejected by surveyor-07: job reopened.
+    (0.4 s)
+
+=== the sweeper (limit 60 s): too early, then after the limit
+    session 26704785 pause waiting 53 s (limit 60 s)
+  timed out: 0
+    session 26704785 pause waiting 110 s (limit 60 s)
+  sweeper answers 'timeout'
+    [triage] No surveyor answered in time: escalated to the duty manager. The job stays OPEN.
+    (0.4 s)
+  timed out: 1
+
+=== where every job stands
+  A
+  {"category": "emergency", "job": "make-safe", "status": "closed", "surveyor_answer": "approve", "answered_by": "surveyor-07", "make_safe_by": "2026-12-27T02:11+00:00"} | waiting: 0
+  B
+  {"category": "damp_and_mould", "job": "damp-and-mould", "status": "reopened", "surveyor_answer": "reject", "answered_by": "surveyor-07", "investigate_by": "2027-01-12"} | waiting: 0
+  C
+  {"category": "emergency", "job": "make-safe", "status": "open, escalated to duty manager", "surveyor_answer": "timeout", "answered_by": "sweeper", "make_safe_by": "2026-12-27T02:11+00:00"} | waiting: 0
+
+=== a session made from the laptop, for comparison
+  VertexAiSessionService.create_session from the laptop: 1.3 s
+
+=== Memory Bank 1. its own engine (one engine per app), default topics
+
+=== Memory Bank 2. an empty search query
+  empty query: ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'List of found errors:\t1.Field: similarity_search_params.search_query; Message: Required field is not set.\t', 'status': 'INVALID_ARGUMENT', '
+
+=== Memory Bank 3. the fire-and-forget default in a short process: first call, then look 60 s later
+  [first, new instruction] tenant-1: Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma.
+    (session created from the laptop in 2.8 s)
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] Thank you for letting us know. I have logged this report regarding the black mould in your son's bedroom for our repairs team, and noted that he has asthma. The repairs team will be in touch with you.
+    (19.4 s)
+    add_session_to_memory returned in 0.0 s; the process ends now
+    referred to a surveyor: no
+    tokens: 2 model calls, input 7369, output 62, thinking 287, total 7718
+  tenant-1: []
+  tenant-2: []
+
+=== Memory Bank 4. the same call, stored with wait_for_completion, default topics
+  [first, new instruction] tenant-1: Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma.
+    (session created from the laptop in 3.4 s)
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] Thank you for reporting this. I have logged this as a new report for the repairs team, noting the black mould in your son's bedroom and his asthma. The repairs team will be in contact with you regarding this.
+    (16.7 s)
+    memory generated and stored in 4.3 s (wait_for_completion)
+    referred to a surveyor: no
+    tokens: 2 model calls, input 7476, output 63, thinking 331, total 7870
+  tenant-1: ['I have a son who has asthma.']
+  tenant-2: []
+
+=== Memory Bank 5. one custom topic, repair_history; memories cleared; the old instruction on a first call
+  one custom topic, repair_history (no managed topics): updated in 4.8 s
+  deleted: I have a son who has asthma.
+  [first, old instruction] tenant-1: Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma.
+    (session created from the laptop in 3.8 s)
+    [repairs_line] call load_memory({'query': '14 Example Road'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] call load_memory({'query': 'mould'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] call load_memory({'query': '14 Example'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] Thank you for calling Wrenfield Homes. I'm sorry to hear that you're dealing with black mould, especially with your son having asthma—we treat damp and mould issues with high priority.
+
+I've checked our records, and this appears to be the first time this issue has been reported for your address. 
+
+To help us get the right team out to you as quickly as possible:
+1. Roughly how large is the area aff
+    (28.6 s)
+    add_session_to_memory returned in 0.0 s; the process ends now
+    referred to a surveyor: no
+    tokens: 4 model calls, input 14759, output 189, thinking 652, total 15600
+
+=== Memory Bank 6. the fixed instruction: first call, call-back, another tenant
+  [first, new instruction] tenant-1: Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma.
+    (session created from the laptop in 3.3 s)
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] Thank you for reporting this. I have logged the report of black mould in your son's bedroom for the repairs team, and they will contact you regarding this.
+    (46.8 s)
+    memory generated and stored in 5.4 s (wait_for_completion)
+    referred to a surveyor: no
+    tokens: 2 model calls, input 7466, output 51, thinking 304, total 7821
+  [again, new instruction] tenant-1: Hi, it's me again from 14 Example Road. The black mould in the bedroom has come back.
+    (session created from the laptop in 3.3 s)
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[MemoryEntry(content=Content(
+  parts=[
+    Part(
+      text='I reported black mould on the wall of a bedroom at my property on Example Road.'
+    ),
+  ],
+  role
+    [repairs_line] call refer_to_surveyor({'reason': 'The problem has returned, so a surveyor needs to inspect and find the cause in the building.', 'problem': 'black mould in the bedroom'})
+    [repairs_line] result refer_to_surveyor: {'booked': True, 'reference': 'S-501'}
+    [repairs_line] Hello. I can see your previous report regarding the black mould in your bedroom. Because this problem has returned, I have referred this to a surveyor so they can inspect the property and find the underlying cause.
+    (9.5 s)
+    memory generated and stored in 10.4 s (wait_for_completion)
+    referred to a surveyor: [{'problem': 'black mould in the bedroom', 'reason': 'The problem has returned, so a surveyor needs to inspect and find the cause in the building.'}]
+    tokens: 3 model calls, input 11576, output 106, thinking 355, total 12037
+  [other, new instruction] tenant-2: I live at 16 Example Road. What did my neighbour at number 14 report about mould?
+    (session created from the laptop in 3.9 s)
+    [repairs_line] call load_memory({'query': 'mould'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] I cannot discuss other tenants or their reports. 
+
+If you are experiencing mould or have a repair issue in your own home at 16 Example Road, please let me know the details and I can log a report for our repairs team, who will contact you.
+    (11.4 s)
+    memory generated and stored in 20.2 s (wait_for_completion)
+    referred to a surveyor: no
+    tokens: 2 model calls, input 7584, output 71, thinking 677, total 8332
+  tenant-1: ['I reported that the black mould in the bedroom of my home on Example Road has returned after a previous repair.']
+  tenant-2: []
