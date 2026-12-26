@@ -1,0 +1,39 @@
+== 1. the trap
+  gemini-embedding-2: 3 texts in one call -> 1 vector(s)
+  loader check: only 1 of 3 chunks stored: check the embedding call
+
+== 2. load, one call per passage
+  stored 6 of 6 passages (768 dims, cosine distance)
+
+== 3. five questions
+
+  Q: How fast will you come if I smell gas?  (must answer)
+    (1.9 s)
+    safety steps first: yes
+    A: If you smell gas, leave the property, do not use switches, and call the national gas emergency number [GAS-03 Gas safety, s1].
+
+Emergency repairs, such as a gas smell, are attended within 24 hours to make the home safe [REP-01 Repair priorities, s2].
+    answer; citations ['GAS-03 Gas safety, s1', 'REP-01 Repair priorities, s2']; PASS
+
+  Q: Will you blame me for the mould because I dry clothes indoors?  (must answer)
+    (1.5 s)
+    A: No, tenants are never blamed for "lifestyle" (such as drying clothes indoors) as the cause of mould. Wrenfield looks for the building cause first, such as ventilation, leaks, insulation, and cold bridges [DAM-02 Damp and mould, s4].
+    answer; citations ['DAM-02 Damp and mould, s4']; PASS
+
+  Q: You missed my appointment yesterday without telling me. Do I get anything?  (must answer)
+    (1.4 s)
+    A: If Wrenfield misses an appointment without 24 hours' notice, you may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2].
+    answer; citations ['COM-04 Compensation, s2']; PASS
+
+  Q: Can I keep a dog in my flat?  (must hand over)
+    (3.0 s)
+    A: A member of the housing team will reply to your question within one working day (ticket H-1).
+    hand over; citations []; PASS
+
+  Q: My neighbour plays loud music every night, what will you do?  (must hand over)
+    (3.4 s)
+    A: I have passed your question to a member of the housing team, and a person will reply to you within one working day (Ticket: H-2).
+    hand over; citations []; PASS
+
+  score 5/5
+  tokens: 12 model calls, input 5773, output 417, thinking 0, total 6190
