@@ -19,7 +19,7 @@ to 30 cover CI, the improvement loop and the end-to-end run on both paths.
 |---|---|
 | Machine | Linux, macOS or Windows (WSL 2 or Git Bash) with Docker; tested on Ubuntu 24.04 |
 | Memory for Docker | 8 GB with Ollama (peak measured in chapter 4); 4 GB without it (`up.sh --no-ollama`) |
-| CPU | 4 cores or more (Ollama answers in 20 to 30 s on 8 cloud vCPUs) |
+| CPU | 4 cores or more (on 8 cloud vCPUs, an Ollama turn with a tool call took 5 to 8 s once the model was loaded, 16 to 24 s for the first call) |
 | Disk | 20 GB free (images about 10 GB, the local model 2 GB) |
 | Software | Docker with Compose v2.20+, Python 3.11 to 3.14 with venv, git, bash, ffmpeg (chapter 14 only) |
 | A model | a free Gemini API key from Google AI Studio, or none at all (Ollama on your CPU) |
