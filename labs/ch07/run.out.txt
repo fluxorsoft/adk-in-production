@@ -1,0 +1,54 @@
+
+=== 1. state scopes: session, user:, app:, temp: (no model call)
+  same session            : {'app:line_open': '24 hours', 'last_report': 'boiler stopped', 'user:contact_by': 'phone'}
+  tenant-1, new session   : {'app:line_open': '24 hours', 'user:contact_by': 'phone'}
+  tenant-2, new session   : {'app:line_open': '24 hours'}
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+
+=== 2. what ADK made in PostgreSQL
+                 List of relations
+ Schema |         Name          | Type  |   Owner   
+--------+-----------------------+-------+-----------
+ public | adk_internal_metadata | table | wrenfield
+ public | app_states            | table | wrenfield
+ public | events                | table | wrenfield
+ public | sessions              | table | wrenfield
+ public | user_states           | table | wrenfield
+(5 rows)
+
+   app_name   | user_id  |          state          
+--------------+----------+-------------------------
+ repairs_line | tenant-1 | {"contact_by": "phone"}
+ repairs_line | tenant-2 | {}
+(2 rows)
+
+   app_name   |           state           
+--------------+---------------------------
+ repairs_line | {"line_open": "24 hours"}
+(1 row)
+
+
+=== 3. a pause for a person, then the process ends
+  session adff198b-2fce-4647-976e-71d33d9350b6
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Road, AB1 2CD'}
+    [repairs_line] call raise_repair({'problem': 'Bathroom extractor fan has stopped working', 'tenancy_id': 'T-10442', 'priority': 'routine'})
+    [repairs_line] call adk_request_confirmation({'originalFunctionCall': {'id': 'call_6479200652783927566', 'args': {'problem': 'Bathroom extractor fan has stopped working', 'tenancy_id': 'T-10442', 'priority': 'routine'}, 'name': 'raise_repair'}, )
+    [repairs_line] result raise_repair: {'error': 'This tool call requires confirmation, please approve or reject.'}
+    (1.5 s)
+  waiting for a person: ['adk_request_confirmation']; this process now exits
+  tokens: 2 model calls, input 967, output 75, thinking 0, total 1042
+
+=== 4. restart: the Postgres container too, to show nothing lived in memory
+
+ Container wrenfield-postgres-1  Started
+postgres restarted; the pause is a row of events:
+6 events in session adff198b...
+
+=== 5. a NEW process answers yes
+  new process: session has 6 events; pauses waiting: 1
+    [repairs_line] result raise_repair: {'job': 'R-1000', 'priority': 'routine', 'status': 'open'}
+    [repairs_line] Your repair has been logged. The job reference number is R-1000.
+    (2.6 s)
+  pauses waiting now: 0
+  tokens: 1 model calls, input 600, output 18, thinking 0, total 618
