@@ -1,0 +1,45 @@
+    (6.8 s)
+  researchers in parallel: 1.8 s; to the surveyor's review: 6.8 s
+
+--- findings for the surveyor ---
+Based on the combined researchers' notes, here are the likely causes for the recurring mould in Block C, along with the evidence, confidence levels, and recommended site checks for a surveyor.
+
+---
+
+### Likely Cause 1: Cold Bridging and Lack of External Insulation on the North Elevation
+* **Evidence:** The north elevation features continuous concrete balcony slabs that pass directly through the external wall, creating cold bridges. Thermal imaging from February 2026 shows that the north bedroom walls next to these slabs are 4°C to 6°C colder than the rest of the wall. Furthermore, external wall insulation was only fitted to the south elevation in 2009, leaving the north elevation entirely without it. This results in localized cold spots prone to severe condensation.
+* **Confidence:** High
+* **What a surveyor should check on site:** 
+  * Inspect the continuity and detailing of the thermal breaks around the concrete balcony slabs on the north elevation.
+  * Check the external walls from the outside to confirm the absence of external wall insulation on the north side compared to the south.
+  * Use a thermal imaging camera or surface temperature probe internally on north-facing bedroom walls to map cold spots and assess the risk of dew point condensation.
+
+### Likely Cause 2: North-Facing Orientation and Lack of Bedroom Ventilation
+* **Evidence:** There is a stark contrast in mould reports based on orientation: north-facing flats (C1, C3, C5, C7) logged 18 reports with mould consistently appearing on the outside bedroom wall, whereas south-facing flats (C2, C4, C6, C8) logged only 2 reports. Additionally, notes confirm there are no trickle vents installed in the north bedrooms, while south bedrooms do have them.
+* **Confidence:** High
+* **What a surveyor should check on site:**
+  * Verify the presence, absence, and clear airflow of trickle vents or background ventilation in all north-facing bedrooms versus south-facing bedrooms.
+  * Check window frame seals and overall airtightness in the affected north-facing rooms.
+  * Assess solar gain and exposure differences between the north and south elevations.
+
+### Likely Cause 3: Defective or Disabled Mechanical Extraction
+* **Evidence:** Kitchen and bathroom extract fans are confirmed to be non-working in 3 out of the 8 flats (C1, C3, and C5). Additionally, at least some occupants switch off fans at the isolator because they find them too noisy. 
+* **Confidence:** Medium-High
+* **What a surveyor should check on site:**
+  * Test the electrical functionality, extraction rates, and operational noise levels of mechanical extract fans in all kitchens and bathrooms (specifically checking flats C1, C3, and C5).
+  * Inspect fan isolator switch locations and determine if current fan specifications comply with building regulations regarding noise and continuous/intermittent operation.
+  * Check ductwork routing and terminations for blockages or damp accumulation.
+
+### Likely Cause 4: Ineffective Remediation (Masking Symptoms)
+* **Evidence:** Past maintenance responses have relied exclusively on a "mould wash and stain-block paint" rather than addressing root environmental or structural issues. Consequently, mould consistently returns across affected flats after an average of just 7 weeks.
+* **Confidence:** High
+* **What a surveyor should check on site:**
+  * Inspect the condition of current paint and wall finishes in previously treated areas to see if moisture is trapped behind impermeable paint layers.
+  
+
+--- check: words that put it on tenants: none
+--- waiting for the surveyor: 1
+    [block_c] Surveyor's review recorded: accept, but check C7: north-facing with a working fan and 3 reports, so the cold bridge alone may explain it. Any works order is raised by a person.
+    (0.0 s)
+--- recorded: accept, but check C7: north-facing with a working fan and 3 reports, so the cold bridge alone may explain it
+tokens: 4 model calls, input 1405, output 1754, thinking 0, total 3159
