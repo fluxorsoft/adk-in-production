@@ -5,7 +5,8 @@
 #
 # Makes: VPC adk-lab-vpc, subnet adk-lab-ew2 (10.63.0.0/24, europe-west2), firewall adk-lab-iap-ssh (tcp:22 from
 # Google's IAP range only), VM adk-lab-vm (e2-standard-8 Spot, Ubuntu 24.04, 50 GB) with an ssh key made for this
-# VM only. Cost when this was written: about USD 0.07 an hour for the VM plus the disk, on the free trial credit.
+# VM only. Cost when this was written (London Spot list prices, 25 Dec 2026): about USD 0.17 an hour for the VM
+# plus its 50 GB disk.
 # Delete everything with scripts/vm-delete.sh when you finish.
 set -euo pipefail
 PROJECT="${PROJECT:-YOUR-PROJECT}"
