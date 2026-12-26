@@ -1,0 +1,61 @@
+
+=== A. gas smell: the surveyor APPROVES (a new process)
+  session 2aac68a9-8096-44e5-8857-147ba44c0a3b
+    (0.8 s)
+  tokens: 1 model calls, input 105, output 35, thinking 0, total 140
+
+=== B. mould, a child with asthma: the surveyor REJECTS
+  session 7112ae37-3ba4-4355-9fee-70123d48b7fd
+    (0.8 s)
+  tokens: 1 model calls, input 103, output 34, thinking 0, total 137
+
+=== C. a loose cupboard hinge: routine, no person needed
+  session e9970b59-421b-4e26-a1b3-810be9d43df3
+    (0.9 s)
+  tokens: 1 model calls, input 93, output 48, thinking 0, total 141
+
+=== D. water coming through a light fitting: NOBODY answers
+  session e6a5431b-2933-4818-baed-a7b5180c6491
+    (0.9 s)
+  tokens: 1 model calls, input 101, output 32, thinking 0, total 133
+
+=== the surveyor's inbox, read from the API's JSON (camelCase keys)
+  naive client: 0 job(s) waiting for sign-off  <- the surveyor sees 'nothing to sign'
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+  fixed client: 3 job(s) waiting for sign-off
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+
+=== answers, each from a new process
+  new process: 1 pause(s) waiting in session 2aac68a9...
+  surveyor-07 answers 'approve'
+    [triage] route -> approve
+    [triage] Job closed after sign-off by surveyor-07.
+    (0.1 s)
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+  new process: 1 pause(s) waiting in session 7112ae37...
+  surveyor-07 answers 'reject'
+    [triage] route -> reject
+    [triage] Sign-off rejected by surveyor-07: job reopened.
+    (0.1 s)
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+
+=== the sweeper, limit 20 s: too early, then after the limit
+    session e6a5431b pause waiting 13 s (limit 20 s)
+  timed out: 0
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+    session e6a5431b pause waiting 37 s (limit 20 s)
+    [triage] route -> timeout
+    [triage] No surveyor answered in time: escalated to the duty manager. The job stays OPEN.
+    (0.1 s)
+  timed out: 1
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+
+=== where every job stands
+  A
+  {"category": "emergency", "job": "make-safe", "status": "closed", "surveyor_answer": "approve", "answered_by": "surveyor-07", "make_safe_by": "2026-12-27T00:37+00:00"} | waiting: 0
+  B
+  {"category": "damp_and_mould", "job": "damp-and-mould", "status": "reopened", "surveyor_answer": "reject", "answered_by": "surveyor-07", "investigate_by": "2027-01-08"} | waiting: 0
+  C
+  {"category": "routine", "job": "routine", "status": "booked"} | waiting: 0
+  D
+  {"category": "emergency", "job": "make-safe", "status": "open, escalated to duty manager", "surveyor_answer": "timeout", "answered_by": "sweeper", "make_safe_by": "2026-12-27T00:38+00:00"} | waiting: 0
