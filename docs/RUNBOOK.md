@@ -56,8 +56,22 @@ release so "the last good commit" is one command away.
 
 ## Kill switch and override
 
-- Kill switch: the duty manager sets the agent to "hand over everything" (every call goes to `hand_to_person` and a
-  person calls back). It must be a setting the agent reads on every call, not a redeploy.
+- Kill switch: `wrenfield/killswitch.py`, a plugin put FIRST in the app's plugin list. It reads the switch before
+  every model call and every tool call, so it takes effect mid-conversation, without a redeploy:
+
+  ```bash
+  python -m wrenfield.killswitch on --by duty-manager-1 --why "wrong priorities in this morning's calls"
+  python -m wrenfield.killswitch queue     # every conversation it stopped, and every action it refused
+  python -m wrenfield.killswitch off --by duty-manager-1 --why "fix deployed"
+  ```
+
+  While it is on, no tool runs (no job is raised or closed), the model is not called, and every tenant gets one fixed
+  message saying a person will call back today (with the gas and 999 safety line). Nothing is dropped: each stopped
+  conversation, with card and NI numbers masked, goes to the hand-over queue (`out/handovers.jsonl`); work through
+  it before switching off. The switch is a flag file (`WRENFIELD_KILL_SWITCH_FILE`) or `WRENFIELD_KILL_SWITCH=on`;
+  on Cloud Run or Agent Runtime every instance must read the same flag (a mounted file or a lookup), not its own
+  disk. It covers agents (model and tool calls); a graph's function nodes need their own check in the first node.
+  Live run: `labs/ch28/killswitch.out.txt`.
 - Override: a person can always reopen, reassign or close a job by hand; the audit trail (chapter 18) records who.
 
 ## Weekly review
