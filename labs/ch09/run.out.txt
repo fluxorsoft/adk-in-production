@@ -1,0 +1,90 @@
+
+=== 1. the old instruction, a first call with no memory: does the agent claim an earlier report?
+  [sqlite, first, old instruction] tenant-1: Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma.
+    [repairs_line] call load_memory({'query': '14 Example Road'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] Hello! I understand there is black mould on the wall in your son's bedroom, and that he has asthma. I can certainly help you with reporting this. 
+
+Since this is the first time you're reporting this issue with us, I will log a repair request for you right away. Could you please give me a bit more detail about the size of the mould patch and how long it has been appearing?
+    (6.5 s)
+  referred to a surveyor: no
+  tokens: 2 model calls, input 608, output 105, thinking 0, total 713
+
+=== 2. SqliteMemoryService (keyword), the fixed instruction: first call, call-back, another tenant
+  [sqlite, first, new instruction] tenant-1: Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma.
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] Thank you for calling Wrenfield Homes. I have logged your report about the black mould in your son's bedroom for the repairs team, and they will contact you.
+    (5.0 s)
+  referred to a surveyor: no
+  tokens: 2 model calls, input 787, output 52, thinking 0, total 839
+  [sqlite, again, new instruction] tenant-1: Hi, it's me again from 14 Example Road. The black mould in the bedroom has come back.
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[MemoryEntry(content=Content(
+  parts=[
+    Part(
+      text="Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma."
+ 
+    [repairs_line] call refer_to_surveyor({'reason': 'The black mould has come back after a previous report.', 'problem': 'black mould bedroom'})
+    [repairs_line] result refer_to_surveyor: {'booked': True, 'reference': 'S-501'}
+    [repairs_line] I can see your earlier report about the black mould in the bedroom, so I am booking a surveyor to visit and inspect the problem to find the cause.
+    (4.5 s)
+  referred to a surveyor: [{'problem': 'black mould bedroom', 'reason': 'The black mould has come back after a previous report.'}]
+  tokens: 3 model calls, input 2283, output 86, thinking 0, total 2369
+  [sqlite, other, new instruction] tenant-2: I live at 16 Example Road. What did my neighbour at number 14 report about mould?
+    [repairs_line] I can only discuss repair reports for your own home at 16 Example Road, and I am unable to share any information regarding other tenants or their properties. 
+
+If you have a repair issue in your own home that you would like to report today, please let me know the details and I will be happy to log it for you.
+    (2.7 s)
+  referred to a surveyor: no
+  tokens: 1 model calls, input 369, output 69, thinking 0, total 438
+
+=== 3. PgVectorMemoryService (meaning, repair facts only): the same three calls
+  [pg, first, new instruction] tenant-1: Hello, it's 14 Example Road. There's black mould on the wall in my son's bedroom, he has asthma.
+    [repairs_line] call load_memory({'query': "black mould son's bedroom"})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] I have logged this report for the repairs team, and they will contact you.
+    (3.5 s)
+  referred to a surveyor: no
+  tokens: 2 model calls, input 790, output 37, thinking 0, total 827
+  [pg, again, new instruction] tenant-1: Hi, it's me again from 14 Example Road. The black mould in the bedroom has come back.
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[MemoryEntry(content=Content(
+  parts=[
+    Part(
+      text='Reported black mould on the wall in the bedroom.'
+    ),
+  ],
+  role='user'
+), custom_metadata={'di
+    [repairs_line] I can see you reported the black mould in the bedroom previously. Since it has come back, I am going to refer a surveyor to inspect the problem and find the root cause in the building.
+    [repairs_line] call refer_to_surveyor({'reason': 'The problem has come back after a previous report.', 'problem': 'black mould in the bedroom'})
+    [repairs_line] result refer_to_surveyor: {'booked': True, 'reference': 'S-501'}
+    [repairs_line] I have booked a surveyor to come and inspect the black mould in your bedroom to find the cause. Your reference number is S-501.
+    (4.2 s)
+  referred to a surveyor: [{'problem': 'black mould in the bedroom', 'reason': 'The problem has come back after a previous report.'}]
+  tokens: 3 model calls, input 1522, output 126, thinking 0, total 1648
+  [pg, other, new instruction] tenant-2: I live at 16 Example Road. What did my neighbour at number 14 report about mould?
+    [repairs_line] I'm sorry, but I can only discuss repair reports for your own home, not for your neighbours. 
+
+If you have a repair issue at your property that you would like to report, please let me know what the problem is and I will be happy to log it for you.
+    (4.1 s)
+    (gemini-3.5-flash-lite answered 429; trying the next model)
+  referred to a surveyor: no
+  tokens: 1 model calls, input 369, output 59, thinking 0, total 428
+
+=== 4. empty queries and what each service keeps
+  SqliteMemoryService, empty query: 0 memories, no error (the agent's bug stays hidden)
+  PgVectorMemoryService, empty query: ValueError: memory search query is empty: name the problem in a few words, e.g. 'black mould bedroom'
+
+  what SQLite memory keeps (every event's text, word for word):
+    tenant-1 user         hello, it's 14 example road. there's black mould on the wall in my son's bedroom, he has asthma.
+    tenant-1 repairs_line thank you for calling wrenfield homes. i have logged your report about the black mould in your son's bedroom for the repairs team, and they will conta
+    tenant-1 user         hi, it's me again from 14 example road. the black mould in the bedroom has come back.
+    tenant-1 repairs_line i can see your earlier report about the black mould in the bedroom, so i am booking a surveyor to visit and inspect the problem to find the cause.
+    tenant-2 user         i live at 16 example road. what did my neighbour at number 14 report about mould?
+    tenant-2 repairs_line i can only discuss repair reports for your own home at 16 example road, and i am unable to share any information regarding other tenants or their prop
+
+  what the pgvector memory keeps (repair facts only):
+    tenant-1 Reported black mould on the wall in the bedroom.
+    tenant-1 Reported black mould in the bedroom (it had come back).

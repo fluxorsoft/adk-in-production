@@ -59,13 +59,11 @@ def check_query(query: str) -> str:
 
 def extract_facts_with_model(transcript: str) -> list[RepairFact]:
     """Ask a model for the repair facts only. The schema has no field for anything else."""
-    from google import genai
-    r = genai.Client().models.generate_content(
-        model=settings.MODEL,
-        contents=("From this repairs-line call, list each repair the caller reported. Keep only the problem, the "
-                  "room and whether it came back. Never include people, family, health, money or contact details."
-                  f"\n\nCall:\n{transcript}"),
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=RepairFacts))
+    r = settings.generate(
+        ("From this repairs-line call, list each repair the caller reported. Keep only the problem, the room and "
+         "whether it came back. Never include people, family, health, money or contact details."
+         f"\n\nCall:\n{transcript}"),
+        types.GenerateContentConfig(response_mime_type="application/json", response_schema=RepairFacts))
     return RepairFacts.model_validate_json(r.text).facts
 
 

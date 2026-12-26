@@ -6,16 +6,12 @@ one chunk of six, and every answer went to a person, which looked like caution).
 """
 from __future__ import annotations
 
-from functools import lru_cache
-
 from . import settings
 from .policies import POLICIES
 
 
-@lru_cache(maxsize=1)
 def _client():
-    from google import genai
-    return genai.Client()
+    return settings.client()
 
 
 def embed_one(text: str, task: str) -> list[float]:

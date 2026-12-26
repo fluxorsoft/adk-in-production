@@ -61,3 +61,38 @@ def model_chain(with_ollama: bool = False):
     if with_ollama:
         models.append(ollama())
     return FallbackModel(models=models)
+
+
+_CLIENT = None
+
+
+def client():
+    """One google-genai client for the process. A genai.Client() made inline can be garbage-collected during a call,
+    which closes its HTTP client ("Cannot send a request, as the client has been closed"; build log, chapter 9)."""
+    global _CLIENT
+    if _CLIENT is None:
+        from google import genai
+        _CLIENT = genai.Client()
+    return _CLIENT
+
+
+FALLBACK_CODES = {429, 500, 502, 503, 504}
+
+
+def generate(contents, config=None, models: tuple[str, ...] | None = None):
+    """A direct model call (outside an agent) with the same chain as the agents: only 429 and 5xx move on.
+
+    ADK's FallbackModel covers agents; helper calls such as memory extraction need their own (a 503 "high demand"
+    from the free tier broke the first memory run, chapter 9).
+    """
+    from google.genai import errors
+    last = None
+    for m in models or (MODEL, FALLBACK_MODEL):
+        try:
+            return client().models.generate_content(model=m, contents=contents, config=config)
+        except errors.APIError as e:
+            if e.code not in FALLBACK_CODES:
+                raise
+            print(f"    ({m} answered {e.code}; trying the next model)")
+            last = e
+    raise last
