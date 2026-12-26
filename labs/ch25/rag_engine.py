@@ -171,7 +171,12 @@ def main() -> None:
             if c.display_name == "wrenfield-policies":
                 rag.delete_corpus(name=c.name)
                 print("  corpus deleted")
-        print(f"  corpora left: {[c.display_name for c in rag.list_corpora()]}")
+        for _ in range(12):   # the list lags a delete by a few seconds
+            left = [c.display_name for c in rag.list_corpora()]
+            if "wrenfield-policies" not in left:
+                break
+            time.sleep(5)
+        print(f"  corpora left: {left}")
     else:
         asyncio.run(ask(cmd == "builtin"))
 

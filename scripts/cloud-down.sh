@@ -30,13 +30,25 @@ fi
 py labs/ch25/model_armor.py drop 2>&1 | grep -v "warn" || true
 
 say "service accounts and their project role bindings"
+wrenfield_bindings() {  # "role member" lines for every wrenfield account, including ones already deleted
+  gc projects get-iam-policy "$GOOGLE_CLOUD_PROJECT" --format=json | py -c '
+import json, sys
+for b in json.load(sys.stdin).get("bindings", []):
+    for m in b["members"]:
+        if "serviceAccount:wrenfield-" in m:
+            print(b["role"], m)'
+}
+for pass in 1 2 3; do   # a policy edit can lose a race with the one before it; go round until none are left
+  wrenfield_bindings | while read -r role member; do
+    gc projects remove-iam-policy-binding "$GOOGLE_CLOUD_PROJECT" --member="$member" --role="$role" \
+      --condition=None --quiet >/dev/null 2>&1 && echo "  removed $role from ${member%%@*}"
+  done
+  [ -z "$(wrenfield_bindings)" ] && break
+  sleep 5
+done
 for sa in wrenfield-triage-agent wrenfield-run-agent wrenfield-build; do
   email="$sa@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com"
-  for role in $(gc projects get-iam-policy "$GOOGLE_CLOUD_PROJECT" --flatten=bindings[].members \
-      --filter="bindings.members:serviceAccount:$email" --format='value(bindings.role)'); do
-    gc projects remove-iam-policy-binding "$GOOGLE_CLOUD_PROJECT" --member="serviceAccount:$email" --role="$role" \
-      --condition=None --quiet >/dev/null 2>&1 && echo "  removed $role from $sa"
-  done
+  gc iam service-accounts describe "$email" >/dev/null 2>&1 || continue   # gone already (deleting asks: denied)
   gc iam service-accounts delete "$email" --quiet 2>&1 | tail -1
 done
 
@@ -50,7 +62,7 @@ echo "  Cloud Run services: $(gc run services list --format='value(metadata.name
 echo "  image repository cloud-run-source-deploy: $(gc artifacts repositories list --format='value(name)' 2>/dev/null | grep -c cloud-run-source-deploy)"
 echo "  source bucket: $(gc storage buckets list --format='value(name)' | grep -c "run-sources-$GOOGLE_CLOUD_PROJECT")"
 echo "  wrenfield service accounts: $(gc iam service-accounts list --format='value(email)' | grep -c wrenfield)"
-echo "  IAM bindings for wrenfield accounts: $(gc projects get-iam-policy "$GOOGLE_CLOUD_PROJECT" --format=json | grep -c 'wrenfield-')"
+echo "  IAM bindings for wrenfield accounts: $(wrenfield_bindings | grep -c .)"
 py - <<'EOF'
 from wrenfield import gcp
 for loc in ("europe-west1", "europe-west2", "us-central1"):
