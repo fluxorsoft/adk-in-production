@@ -50,3 +50,19 @@ def test_importing_the_package_never_fails_on_an_unwritable_work_folder(tmp_path
                          env=env, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert "not-a-folder" not in out.stdout
+
+
+def test_a_fresh_clone_picks_the_linux_venv_path(tmp_path):
+    # lib.sh is sourced BEFORE up.sh makes the venv. It once fell back to .venv/Scripts/python (Windows) whenever
+    # .venv/bin/python did not exist yet, so the first up.sh on a new Linux VM failed (build log, chapter 30).
+    import shutil
+    bash = shutil.which("bash")
+    if not bash:
+        import pytest
+        pytest.skip("no bash")
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "lib.sh").write_text((ROOT / "scripts" / "lib.sh").read_text(encoding="utf-8"),
+                                                 encoding="utf-8")
+    out = subprocess.run([bash, "-c", ". scripts/lib.sh; echo \"$PYBIN\""], cwd=tmp_path, capture_output=True,
+                         text=True)
+    assert out.stdout.strip().endswith("/.venv/bin/python"), out.stdout + out.stderr

@@ -10,7 +10,8 @@ GCLOUD_ARGS="${GCLOUD_ARGS:-}"
 # (env -u: Git Bash on Windows breaks the gcloud wrapper when lib.sh turns path conversion off)
 gc() { env -u MSYS_NO_PATHCONV gcloud $GCLOUD_ARGS --project="$GOOGLE_CLOUD_PROJECT" "$@"; }
 # The cloud labs use their own venv: pip install -e ".[cloud,dev]" (see README, Part 6).
-PYBIN="$REPO/.venv-cloud/bin/python"; [ -x "$PYBIN" ] || PYBIN="$REPO/.venv-cloud/Scripts/python"
+PYBIN="$REPO/.venv-cloud/bin/python"
+[ -x "$REPO/.venv-cloud/Scripts/python" ] && [ ! -x "$PYBIN" ] && PYBIN="$REPO/.venv-cloud/Scripts/python"
 ADK="$(dirname "$PYBIN")/adk"
 # Windows: the adk CLI prints an emoji after a successful deploy; on a cp1252 console that raised
 # "'charmap' codec can't encode character" and the CLI reported "Deploy failed" for a deploy that had worked.

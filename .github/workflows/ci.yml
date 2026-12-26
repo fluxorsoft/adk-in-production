@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -58,9 +58,9 @@ jobs:
           if [ -n "$GEMINI_API_KEY" ]; then echo "present=yes" >> "$GITHUB_OUTPUT"; echo "GEMINI_API_KEY secret found"
           else echo "present=no" >> "$GITHUB_OUTPUT"
             echo "::notice::No GEMINI_API_KEY secret: model-calling evals skipped (the deterministic gate ran)."; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.key.outputs.present == 'yes'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.key.outputs.present == 'yes'
         with:
           python-version: "3.12"
