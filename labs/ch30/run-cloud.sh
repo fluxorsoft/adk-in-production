@@ -8,7 +8,7 @@ set -euo pipefail
 . "$REPO/scripts/cloud.sh"
 cd "$REPO"
 exec > >(mask) 2>&1
-q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn\|vertexai.rag\|agentplatform.Client"; }
+q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn\|vertexai.rag\|agentplatform.Client" || true; }
 rm -f out/e2e-cloud.json
 py labs/ch24/memory_bank.py clear 2>&1 | q >/dev/null || true
 t0=$(now)

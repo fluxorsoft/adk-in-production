@@ -8,7 +8,7 @@
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/lib.sh"
 cd "$REPO"
-q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn"; }
+q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn" || true; }
 
 say "1a. capture: the seed records, real faults from chapters 6 and 20"
 py -m improve.capture seed 2>&1 | q

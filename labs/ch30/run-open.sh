@@ -6,7 +6,7 @@
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/lib.sh"
 cd "$REPO"
-q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn"; }
+q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn" || true; }
 rm -f out/e2e-open.json
 dc exec -T postgres psql -U wrenfield -d repairs -qc "DROP TABLE IF EXISTS tenant_memories;" >/dev/null
 t0=$(now)

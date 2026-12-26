@@ -9,7 +9,7 @@ set -euo pipefail
 . "$REPO/scripts/cloud.sh"
 cd "$REPO"
 exec > >(mask) 2>&1
-q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn"; }
+q() { grep -v "EXPERIMENTAL\|^  check()\|UserWarning\|warnings.warn" || true; }
 start() { py labs/ch24/signoff.py start "$1" 2>&1 | q > "$STATE/ch24-start.txt"; cat "$STATE/ch24-start.txt" >&2; awk '/session /{print $2; exit}' "$STATE/ch24-start.txt"; }
 
 say "A. gas smell at 14 Example Road: the surveyor APPROVES"

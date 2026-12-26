@@ -11,7 +11,7 @@ set -euo pipefail
 . "$REPO/scripts/cloud.sh"
 cd "$REPO"
 exec > >(mask) 2>&1
-q() { grep -v "EXPERIMENTAL\|UserWarning\|warnings.warn\|^  check()\|vertexai.rag\|agentplatform.Client\|^$"; }
+q() { grep -v "EXPERIMENTAL\|UserWarning\|warnings.warn\|^  check()\|vertexai.rag\|agentplatform.Client\|^$" || true; }
 
 say "A1. RAG Engine mode in us-central1 (saved for restore), then Serverless mode"
 gc services list --enabled --filter="config.name=vectorsearch.googleapis.com" --format="value(config.name)" |

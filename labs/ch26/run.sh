@@ -11,7 +11,7 @@ set -euo pipefail
 . "$REPO/scripts/cloud.sh"
 cd "$REPO"
 exec > >(mask) 2>&1
-q() { grep -v "EXPERIMENTAL\|UserWarning\|warnings.warn\|vertexai.rag\|agentplatform.Client\|^$"; }
+q() { grep -v "EXPERIMENTAL\|UserWarning\|warnings.warn\|vertexai.rag\|agentplatform.Client\|^$" || true; }
 
 say "A1. one span with no gcp.project_id resource attribute"
 py labs/ch26/cloud_trace.py probe 2>&1 | q
