@@ -1,6 +1,6 @@
 """Chapter 29: does the accepted rubric (prop-6890cf) catch the empty-index fault it was accepted for?
 
-  python labs/ch29/empty_index.py
+  bash labs/ch29/empty-index.sh   (lib.sh puts the repo on PYTHONPATH)
 
 The policy index is emptied (the table stays, with no rows), then the must-answer cases are judged twice: under the
 rubric text before the change (taken from git) and under the accepted one. The deterministic cites_when_expected

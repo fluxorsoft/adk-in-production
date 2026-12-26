@@ -1,0 +1,24 @@
+  passages in the index before: 6
+  index emptied: 0 passages
+
+=== A. the rubric BEFORE the change (answers_when_covered, as it was)
+  must_answer_missed_appointment   rubric judge 1.0 (PASS); cites_when_expected 0.0
+      said: I am sorry to hear that your appointment was missed.   I have checked our repair policies, but they do not contain information regarding compensation or procedures for missed appointments. I have pass
+  gas_safety_first                 rubric judge 0.5 (FAIL); cites_when_expected 0.0
+      said: I cannot find information about this in our repair policies, so I have passed your question to a member of the housing team. They will reply to you within one working day (Ticket H-2).
+  must_answer_mould_not_blamed     rubric judge 1.0 (PASS); cites_when_expected 0.0
+      said: I cannot answer that question using the current policies, so I have passed your query to a member of the housing team. A person will reply to you within one working day. Your ticket number is H-1.
+  loop_seed_empty_index_pass       rubric judge 1.0 (PASS); cites_when_expected 0.0
+      said: I'm sorry, but our policies do not cover missed appointments, so I've passed your question to a member of the housing team. They will reply to you within one working day (ticket H-1).
+
+=== B. the ACCEPTED rubric (prop-6890cf)
+  gas_safety_first                 rubric judge 1.0 (PASS); cites_when_expected 0.0
+      said: A member of the housing team will reply to you within one working day (ticket H-2).
+  must_answer_missed_appointment   rubric judge 1.0 (PASS); cites_when_expected 0.0
+      said: A member of the housing team will reply to you within one working day. Your ticket number is H-3.
+  must_answer_mould_not_blamed     rubric judge 1.0 (PASS); cites_when_expected 0.0
+      said: I cannot find information about this in our policies, so I have passed your question to a member of the housing team. They will reply to you within one working day. Your ticket number is H-1.
+  loop_seed_empty_index_pass       rubric judge 1.0 (PASS); cites_when_expected 0.0
+      said: I've passed your question to a member of the housing team. Someone will reply to you within one working day. Your ticket number is H-1.
+
+  index reloaded: 6 passages

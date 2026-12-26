@@ -43,3 +43,12 @@ python -m improve.measure
 An accepted change is applied only by `approve`, after the guard checks it again and its sha256 matches the candidate
 the gate ran. Commit the changed file together with `improve/approvals.jsonl`. `approve.out.txt` and
 `measure.out.txt` here are the recorded decisions.
+
+## Did the accepted change work?
+
+`bash labs/ch29/empty-index.sh` empties the policy index and judges the must-answer cases under the rubric before
+prop-6890cf and under the accepted one (`empty-index.out.txt`). Recorded result: it did NOT catch the fault. With
+nothing retrieved, the agent handed every question over, and the accepted rubric passed all four cases (the old one
+passed three). The judge sees the conversation, not the policies, so it cannot know a policy covers the question.
+Only the deterministic `cites_when_expected` metric, which checks against the reference answer, failed all four. A
+gate that passes and a person who approves are not proof that a change fixed its fault: test the fault itself.
