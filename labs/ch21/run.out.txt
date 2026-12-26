@@ -1,0 +1,47 @@
+
+=== A. gas smell: start (process 1), the surveyor approves 3 s later (process 2), with a human_signoff span
+  session d223d4db-e4b6-4110-a233-e4779318b58b
+    (0.8 s)
+  tokens: 1 model calls, input 95, output 38, thinking 0, total 133
+  surveyor-07 answers 'approve' inside a human_signoff span
+    (0.1 s)
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+  Jaeger: 2 trace(s) with gen_ai.conversation.id = d223d4db...
+  trace 152595449ddf: 7 spans, 0.82 s
+      invoke_workflow triage                           
+      invoke_node intake                               
+      invoke_agent classify                            
+      generate_content gemini-3.5-flash-lite           {'input_tokens': 95, 'output_tokens': 38}
+      invoke_node route                                
+      invoke_node make_safe                            
+      invoke_node surveyor_signoff                     
+      a person in this trace: no
+  trace 4bfcad1f7041: 4 spans, 0.07 s
+      human_signoff                                    {'interrupt_id': '259e1b29-7fca-4149-af98-41796574f090', 'by': 'surveyor-07', 'decision': 'approve', 'waited_s': 5.6}
+      invoke_workflow triage                           
+      invoke_node signoff_decision                     
+      invoke_node close_job                            
+      a person in this trace: yes
+
+=== B. the same job, answered with no span for the person
+  session d93c491c-5432-443d-a093-ab5426a5026b
+    (0.8 s)
+  tokens: 1 model calls, input 98, output 30, thinking 0, total 128
+  surveyor-07 answers 'approve' (no span for the person)
+    (0.1 s)
+  tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+  Jaeger: 2 trace(s) with gen_ai.conversation.id = d93c491c...
+  trace 226e2d338a2e: 7 spans, 0.81 s
+      invoke_workflow triage                           
+      invoke_node intake                               
+      invoke_agent classify                            
+      generate_content gemini-3.5-flash-lite           {'input_tokens': 98, 'output_tokens': 30}
+      invoke_node route                                
+      invoke_node make_safe                            
+      invoke_node surveyor_signoff                     
+      a person in this trace: no
+  trace 84cc4e47aaf9: 3 spans, 0.06 s
+      invoke_workflow triage                           
+      invoke_node signoff_decision                     
+      invoke_node close_job                            
+      a person in this trace: no
