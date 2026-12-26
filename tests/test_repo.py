@@ -68,10 +68,10 @@ def test_a_fresh_clone_picks_the_linux_venv_path(tmp_path):
     assert out.stdout.strip().endswith("/.venv/bin/python"), out.stdout + out.stderr
 
 
-def test_policy_agent_fails_fast_under_adk_eval(monkeypatch):
+def test_policy_agent_429_moves_on_under_adk_eval(monkeypatch):
     """adk eval retries a 429 for minutes unless the request has retry options (build log, chapter 29)."""
     monkeypatch.setenv("GEMINI_API_KEY", "test-not-a-key")
     from wrenfield.agents import policy_answers
     http = policy_answers.build().generate_content_config.http_options
-    assert http.retry_options.attempts == 1
+    assert 429 not in http.retry_options.http_status_codes   # a 429 goes straight to the next model
     assert http.timeout and http.timeout <= 120_000

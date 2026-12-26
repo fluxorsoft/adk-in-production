@@ -42,6 +42,7 @@ class Proposal(BaseModel):
 
 PROPOSER = Agent(
     name="proposer", model=settings.model_chain(), output_schema=Proposal, output_key="proposal",
+    generate_content_config=settings.chain_config(),
     instruction=(
         "You improve Wrenfield Homes' policy-answers agent, which answers tenants from written policies with "
         "citations and hands anything else to a person. You are given ONE fault record (what happened, what should "

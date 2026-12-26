@@ -66,4 +66,5 @@ def build(model=None, confirm: bool = True, with_rule: bool = True, with_callbac
     raise_tool = FunctionTool(func=raise_repair, require_confirmation=True) if confirm else raise_repair
     return Agent(name=name, model=model or settings.model_chain(),
                  instruction=INSTRUCTION + (REJECTION_RULE if (confirm and with_rule) else ""),
-                 tools=[look_up_tenancy, raise_tool], **kw)
+                 tools=[look_up_tenancy, raise_tool],
+                 generate_content_config=None if model else settings.chain_config(), **kw)
