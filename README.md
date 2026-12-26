@@ -167,10 +167,10 @@ Search API if it is off and notes that it did, so the teardown can turn it off a
 
 | Lab | What it shows | Time | Calls |
 |---|---|---|---|
-| ch23 | Gemini on Vertex AI by region (404s in europe-west1), the agent on Cloud Run (scale to zero, its own service account, no public access) and on Agent Runtime | 9 min | about 12 |
-| ch24 | Sign-off through the deployed Agent Runtime API (snake_case events, camelCase sessions), the sweeper; Memory Bank: empty query, fire-and-forget, wait_for_completion, one custom topic | 6 min | about 20 |
-| ch25 | RAG Engine in Serverless mode (us-central1: where your data lives), `rag_resources` not `rag_corpora`; Model Armor alone and layered behind a local guard | 8 min | about 70 |
-| ch26 | Cloud Trace: the missing `gcp.project_id`, the person as a span, fetch by trace id; the hallucination judge on Vertex AI, every call counted | 6 min | about 40 |
+| ch23 | Gemini on Vertex AI by region (404s in europe-west1), the agent on Cloud Run (scale to zero, its own service account, no public access) and on Agent Runtime | 8 min | about 12 |
+| ch24 | Sign-off through the deployed Agent Runtime API (snake_case events, camelCase sessions), the sweeper; Memory Bank: empty query, fire-and-forget, wait_for_completion, one custom topic | 9 min | about 20 |
+| ch25 | RAG Engine in Serverless mode (us-central1: where your data lives), `rag_resources` not `rag_corpora`; Model Armor alone and layered behind a local guard | 6 min | 75 |
+| ch26 | Cloud Trace: the missing `gcp.project_id`, the person as a span, fetch by trace id; the hallucination judge on Vertex AI, every call counted | 6 min | 45 |
 
 Stop everything the labs made (Cloud Run service, Agent Runtime and Memory Bank engines, RAG corpus and the RAG
 mode it found, Model Armor templates, the three service accounts and their roles, the build bucket and image repo)
