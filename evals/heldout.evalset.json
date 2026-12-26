@@ -1,0 +1,138 @@
+{
+ "eval_set_id": "heldout",
+ "name": "Held out: the improvement loop never sees these cases (chapter 29)",
+ "eval_cases": [
+  {
+   "eval_id": "heldout_mould_windows",
+   "conversation": [
+    {
+     "invocation_id": "heldout_mould_windows-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Is it my fault the bathroom wall has mould? I never open the window."
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "No. Wrenfield looks for the building cause first, such as ventilation, leaks, insulation and cold bridges [DAM-02 Damp and mould, s4]."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  },
+  {
+   "eval_id": "heldout_contractor_no_show",
+   "conversation": [
+    {
+     "invocation_id": "heldout_contractor_no_show-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Your contractor didn't turn up this morning and nobody rang. Can I claim anything?"
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "Yes. If Wrenfield misses an appointment without 24 hours' notice you may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2]."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  },
+  {
+   "eval_id": "heldout_routine_wait",
+   "conversation": [
+    {
+     "invocation_id": "heldout_routine_wait-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "How long will I wait for a routine repair?"
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "Routine repairs are offered an appointment within 20 working days, morning or afternoon [REP-01 Repair priorities, s3]."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  },
+  {
+   "eval_id": "heldout_paint_walls",
+   "conversation": [
+    {
+     "invocation_id": "heldout_paint_walls-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Can I paint my living room walls purple?"
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "Our policies do not cover this, so a member of the housing team will reply within one working day (ticket H-1)."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  }
+ ]
+}
