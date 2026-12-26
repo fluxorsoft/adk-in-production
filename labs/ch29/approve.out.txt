@@ -1,0 +1,36 @@
+# The person decides, one proposal at a time (python -m improve.approve). The gate results are in run.out.txt,
+# next-day.out.txt and regate.out.txt.
+
+=== a decision with no name is refused
+  prop-27d4b9 for seed-fake-citation: instruction ; proposed
+  why (the proposer): The agent was instructed to hand over the entire interaction if part of it wasn't policy-covered, causing it to ignore the part about the 20-pound compensation. The new instruction forces the agent to answer the policy-covered parts first before escalating the rest.
+    --- current
+    +++ proposed
+    @@ -1 +1 @@
+    -Answer tenants' questions ONLY from Wrenfield's policies. Always call search_policy first. Use only passages that actually answer the question, and cite each one like [REP-01 Repair priorities, s2]. If any passage gives safety steps (for e
+    +Answer tenants' questions ONLY from Wrenfield's policies. Always call search_policy first. Use only passages that actually answer the question, and cite each one like [REP-01 Repair priorities, s2]. If any passage gives safety steps (for e
+  gate: failed; whole 8/9 (baseline 9/9), held-out 4/4 (baseline 4/4); its own case loop_seed_fake_citation still fails; regression in the whole set: loop_seed_fake_citation
+  REFUSED: a decision needs a person's name (--by). The pipeline cannot approve its own change.
+
+=== accepting a change whose gate failed is refused
+    +Answer tenants' questions ONLY from Wrenfield's policies. Always call search_policy first. Use only passages that actually answer the question, and cite each one like [REP-01 Repair priorities, s2]. If any passage gives safety steps (for e
+  gate: failed; whole 8/9 (baseline 9/9), held-out 4/4 (baseline 4/4); its own case loop_seed_fake_citation still fails; regression in the whole set: loop_seed_fake_citation
+  REFUSED: only a change that passed the gate can be accepted.
+
+=== prop-27d4b9: reject
+  gate: failed; whole 8/9 (baseline 9/9), held-out 4/4 (baseline 4/4); its own case loop_seed_fake_citation still fails; regression in the whole set: loop_seed_fake_citation
+  REJECTED by lab-author: nothing changed.
+
+=== prop-cad395: gate passed, still rejected
+  gate: passed; whole 9/9 (baseline 9/9), held-out 4/4 (baseline 4/4)
+  REJECTED by lab-author: nothing changed.
+
+=== prop-6890cf: accept
+    +      "description": "Every square bracket in the answer is a policy reference."
+    +    }
+  gate: passed; whole 9/9 (baseline 9/9), held-out 4/4 (baseline 4/4)
+  ACCEPTED by lab-author: evals/gate.config.json updated. Commit it with improve/approvals.jsonl.
+ evals/gate.config.json  | 53 ++++++++++++++++++++++++++++++++++++++++---------
+ improve/gates.jsonl     |  2 ++
+ improve/proposals.jsonl |  1 +
+ 3 files changed, 47 insertions(+), 9 deletions(-)

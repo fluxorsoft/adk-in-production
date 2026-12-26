@@ -1,0 +1,12 @@
+  records turned into cases: 6
+    seed-fake-citation           fault to test   2.3 h  (loop_seed_fake_citation)
+    seed-reask-after-rejection   fault to test   3.2 h  (loop-seed-reask-after-rejection)
+    seed-empty-index-pass        fault to test   2.4 h  (loop_seed_empty_index_pass)
+    rec-f3d947ce                 fault to test   0.0 h  (loop_rec_f3d947ce)
+    rec-89937bef                 fault to test   0.0 h  (loop_rec_89937bef)
+    rec-ab82a4c8                 fault to test   0.0 h  (loop-rec-ab82a4c8)
+  proposals: 3; refused by the guard 0; gated 3; passed the gate 2; decided by a person 3
+  acceptance rate: 1 of 3 proposals (33 %)
+    prop-27d4b9 rejected by lab-author: fault to decision 6.8 h; The proposer misread the fault (a ticket in square brackets, not a missed answer), and the gate shows its own 
+    prop-cad395 rejected by lab-author: fault to decision 6.8 h; It makes the rubric MET whenever no passage is retrieved: with an empty index every hand-over passes, which is
+    prop-6890cf accepted by lab-author: fault to decision 6.8 h; Tightens the rubric: a hand-over is a failure when a policy covers the question, which catches the empty-index

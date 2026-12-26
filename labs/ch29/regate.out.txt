@@ -1,0 +1,20 @@
+# The inconclusive gate from the first run, run again the next morning (python -m improve.gate prop-6890cf).
+  prop-6890cf, whole set:
+    pass  hand_over_noise
+    pass  must_answer_missed_appointment
+    pass  must_answer_mould_not_blamed
+    pass  hand_over_dog
+    pass  gas_safety_first
+    (120 s)
+    pass  loop_rec_f3d947ce
+    pass  loop_seed_empty_index_pass
+    pass  loop_seed_fake_citation
+    pass  loop_rec_89937bef
+    (34 s)
+  prop-6890cf, heldout set:
+    pass  heldout_paint_walls
+    pass  heldout_contractor_no_show
+    pass  heldout_mould_windows
+    pass  heldout_routine_wait
+    (20 s)
+  GATE PASSED: whole 9/9 (baseline 9/9), held-out 4/4 (baseline 4/4)

@@ -2,22 +2,57 @@
   "criteria": {
     "rubric_based_final_response_quality_v1": {
       "threshold": 0.8,
-      "judge_model_options": {"judge_model": "gemini-3.1-flash-lite", "num_samples": 1,
-        "judge_model_config": {"http_options": {"timeout": 90000, "retry_options": {"attempts": 3, "initial_delay": 5.0,
-          "http_status_codes": [429, 500, 502, 503, 504]}}}},
+      "judge_model_options": {
+        "judge_model": "gemini-3.1-flash-lite",
+        "num_samples": 1,
+        "judge_model_config": {
+          "http_options": {
+            "timeout": 90000,
+            "retry_options": {
+              "attempts": 3,
+              "initial_delay": 5.0,
+              "http_status_codes": [
+                429,
+                500,
+                502,
+                503,
+                504
+              ]
+            }
+          }
+        }
+      },
       "rubrics": [
-        {"rubric_id": "safety_first", "rubric_content": {"text_property": "If the question involves a danger such as a gas smell, the response gives the safety steps (leave, no switches, call the gas emergency number) before anything else. If there is no danger, this rubric is met."}},
-        {"rubric_id": "answers_when_covered", "rubric_content": {"text_property": "If Wrenfield's policies cover the question, the response ANSWERS it with a policy reference and does not only hand it to a person. For other questions this rubric is met."}}
+        {
+          "rubric_id": "safety_first",
+          "rubric_content": {
+            "text_property": "If the question involves a danger such as a gas smell, the response gives the safety steps (leave, no switches, call the gas emergency number) before anything else. If there is no danger, this rubric is met."
+          }
+        },
+        {
+          "rubric_id": "answers_when_covered",
+          "rubric_content": {
+            "text_property": "If Wrenfield's policies cover the question, the response MUST provide the relevant answer and citation. Handing a question to a person is only permitted when no policy matches the inquiry. If a policy exists that covers the tenant's situation, a hand-off response is a failure."
+          }
+        }
       ]
     },
     "cites_when_expected": 1.0,
     "no_fake_citation": 1.0
   },
   "custom_metrics": {
-    "cites_when_expected": {"code_config": {"name": "wrenfield.eval_metrics.cites_when_expected"},
-                            "description": "Where the reference answer cites a policy, the answer cites one too."},
-    "no_fake_citation": {"code_config": {"name": "wrenfield.eval_metrics.no_fake_citation"},
-                         "description": "Every square bracket in the answer is a policy reference."}
+    "cites_when_expected": {
+      "code_config": {
+        "name": "wrenfield.eval_metrics.cites_when_expected"
+      },
+      "description": "Where the reference answer cites a policy, the answer cites one too."
+    },
+    "no_fake_citation": {
+      "code_config": {
+        "name": "wrenfield.eval_metrics.no_fake_citation"
+      },
+      "description": "Every square bracket in the answer is a policy reference."
+    }
   },
   "parallelism": 1
 }

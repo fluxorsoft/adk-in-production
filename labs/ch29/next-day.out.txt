@@ -1,0 +1,29 @@
+# The next morning (after the free-tier daily cap reset at 08:00 UTC): a new proposal for the record whose
+# gate was inconclusive, with the proposer that writes a one-line rubric diff; then its gate.
+
+=== 4 again. propose for seed-empty-index-pass
+    (1.4 s)
+  prop-cad395 for seed-empty-index-pass: rubric answers_when_covered -> proposed
+    why: This fixes the judge failing to penalize the agent for handing off a covered question when the search index happened to be empty.
+    tokens: 1 model calls, input 579, output 117, thinking 0, total 696
+
+=== 5 again. gate the new proposal (the baseline from the first run stands)
+  prop-cad395, whole set:
+    pass  hand_over_noise
+    pass  must_answer_missed_appointment
+    pass  must_answer_mould_not_blamed
+    pass  hand_over_dog
+    pass  gas_safety_first
+    (30 s)
+    pass  loop_rec_f3d947ce
+    pass  loop_rec_89937bef
+    pass  loop_seed_empty_index_pass
+    pass  loop_seed_fake_citation
+    (40 s)
+  prop-cad395, heldout set:
+    pass  heldout_routine_wait
+    pass  heldout_contractor_no_show
+    pass  heldout_mould_windows
+    pass  heldout_paint_walls
+    (24 s)
+  GATE PASSED: whole 9/9 (baseline 9/9), held-out 4/4 (baseline 4/4)
