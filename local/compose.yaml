@@ -1,0 +1,38 @@
+# The open-source path's services. Every port is on 127.0.0.1 only: nothing is reachable from outside the machine.
+# Passwords default to "lab-only" because nothing listens beyond this machine; set WRENFIELD_PG_PASSWORD and
+# WRENFIELD_KC_ADMIN_PASSWORD in .env to change them.
+name: wrenfield
+services:
+  postgres:            # sessions (chapter 7), pgvector policies (15) and memories (9)
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: wrenfield
+      POSTGRES_PASSWORD: ${WRENFIELD_PG_PASSWORD:-lab-only}
+      POSTGRES_DB: repairs
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wrenfield -d repairs"]
+      interval: 3s
+      retries: 40
+  jaeger:              # traces (chapter 21); OTLP on 4317/4318, UI on 16686
+    image: jaegertracing/jaeger:2.13.0
+    ports: ["127.0.0.1:16686:16686", "127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+    mem_limit: 1g
+  keycloak:            # identity and consent (chapter 17); development mode, admin console on 8180
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--http-port=8180", "--health-enabled=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${WRENFIELD_KC_ADMIN_PASSWORD:-lab-only}
+    ports: ["127.0.0.1:8180:8180"]
+    mem_limit: 1500m
+  ollama:              # a small local model, no key and no internet (chapter 5); qwen2.5:3b is pulled by up.sh
+    image: ollama/ollama:0.40.26
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    mem_limit: 6g
+volumes:
+  pgdata: {}
+  ollama: {}
