@@ -95,6 +95,27 @@ def run_all(label: str, env: dict, config: str) -> dict[str, dict[str, bool | No
     return res
 
 
+def decide(base: dict, res: dict, own: str) -> tuple[str, list[str]]:
+    """The gate's rule. passed: the candidate passes its own case and every case the current version passes.
+    failed: a real failure. inconclusive: no failures, but some case had no result (the model call failed)."""
+    reasons, unknown = [], []
+    if res["whole"].get(own) is None:
+        unknown.append(own)
+    elif not res["whole"][own]:
+        reasons.append(f"its own case {own} still fails")
+    for name in SETS:
+        for case, ok in base[name].items():
+            if ok and res[name].get(case) is None:
+                unknown.append(case)
+            elif ok and not res[name][case]:
+                reasons.append(f"regression in the {name} set: {case}")
+    if reasons:
+        return "failed", reasons
+    if unknown:
+        return "inconclusive", [f"no result for {', '.join(unknown)}: run the gate again"]
+    return "passed", []
+
+
 def main() -> None:
     target = sys.argv[1]
     env = {**os.environ, "PYTHONPATH": str(ROOT)}
@@ -115,21 +136,7 @@ def main() -> None:
     base = json.loads((RESULTS / "baseline.json").read_text(encoding="utf-8"))
     res = run_all(target, env, config)
     own = "loop_" + prop["record"].replace("-", "_")
-    reasons, unknown = [], []
-    if res["whole"].get(own) is None:
-        unknown.append(own)
-    elif not res["whole"][own]:
-        reasons.append(f"its own case {own} still fails")
-    for name in SETS:
-        for case, ok in base[name].items():
-            if ok and res[name].get(case) is None:
-                unknown.append(case)
-            elif ok and not res[name][case]:
-                reasons.append(f"regression in the {name} set: {case}")
-    if unknown and not reasons:
-        reasons.append(f"no result for {', '.join(unknown)}: run the gate again")
-    verdict = "failed" if any(not r.startswith("no result") for r in reasons) else (
-        "inconclusive" if reasons else "passed")
+    verdict, reasons = decide(base, res, own)
     entry = {"proposal": target, "gated_at": now(), "verdict": verdict, "reasons": reasons,
              "whole": f"{sum(v is True for v in res['whole'].values())}/{len(res['whole'])} (baseline "
                       f"{sum(v is True for v in base['whole'].values())}/{len(base['whole'])})",

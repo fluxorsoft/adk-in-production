@@ -42,3 +42,16 @@ def test_the_proposer_never_reads_the_held_out_set():
     from pathlib import Path
     src = (Path(__file__).resolve().parents[1] / "improve" / "propose.py").read_text(encoding="utf-8")
     assert "heldout" not in src.lower().replace("held-out", "")
+
+
+def test_gate_tells_failed_from_no_result():
+    from improve.gate import decide
+    base = {"whole": {"a": True, "b": False, "loop_x": False}, "heldout": {"h": True}}
+    ok = {"whole": {"a": True, "b": False, "loop_x": True}, "heldout": {"h": True}}
+    assert decide(base, ok, "loop_x") == ("passed", [])
+    unknown = {"whole": {"a": None, "b": None, "loop_x": True}, "heldout": {"h": True}}
+    assert decide(base, unknown, "loop_x")[0] == "inconclusive"     # a failed model call is not a regression
+    worse = {"whole": {"a": False, "b": None, "loop_x": True}, "heldout": {"h": None}}
+    assert decide(base, worse, "loop_x")[0] == "failed"              # one real regression outweighs no results
+    own = {"whole": {"a": True, "b": True, "loop_x": False}, "heldout": {"h": True}}
+    assert decide(base, own, "loop_x") == ("failed", ["its own case loop_x still fails"])
