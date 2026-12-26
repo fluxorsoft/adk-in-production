@@ -1,0 +1,50 @@
+
+=== 1. Gemini on Vertex AI: the global endpoint, then the agent's region and London
+
+== location global
+  gemini-3.8-flash          6.4 s  served as gemini-3.8-flash; in 12, out 29, thinking 340
+    A cold wall gets mould because warm, moist indoor air condenses into water on its cold surface, creating the damp conditions mould needs to grow.
+  gemini-3.5-flash          2.1 s  served as gemini-3.5-flash; in 12, out 34, thinking 386
+  gemini-3.5-flash-lite     0.4 s  served as gemini-3.5-flash-lite; in 12, out 26, thinking 0
+  gemini-3.1-flash-lite     0.7 s  served as gemini-3.1-flash-lite; in 12, out 31, thinking 0
+
+== location europe-west1
+  gemini-3.8-flash          0.5 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.8-flash` was not f
+  gemini-3.5-flash          0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.5-flash` was not f
+  gemini-3.5-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.5-flash-lite` was 
+  gemini-3.1-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.1-flash-lite` was 
+
+== location europe-west2
+  gemini-3.8-flash          0.5 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west2/publishers/google/models/gemini-3.8-flash` was not f
+  gemini-3.5-flash          2.1 s  served as gemini-3.5-flash; in 12, out 32, thinking 360
+  gemini-3.5-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west2/publishers/google/models/gemini-3.5-flash-lite` was 
+  gemini-3.1-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west2/publishers/google/models/gemini-3.1-flash-lite` was 
+
+The agent runs in europe-west1; its model is called at location 'global'. Two separate choices (wrenfield.gcp.model).
+
+=== 2. one service account per agent (least privilege)
+  exists  wrenfield-triage-agent
+    roles/aiplatform.user
+    roles/cloudtrace.agent
+    roles/logging.logWriter
+  exists  wrenfield-run-agent
+    roles/aiplatform.user
+    roles/logging.logWriter
+
+=== 3. the triage graph on Cloud Run, London (europe-west2): adk deploy cloud_run
+Start generating cloud_run source files in ~/source/adk-in-production/out/cloud/build-run
+Copying agent source code...
+Copying agent source code completed.
+Creating Dockerfile...
+Creating Dockerfile complete: ~/source/adk-in-production/out/cloud/build-run\Dockerfile
+Deploying to cloud_run...
+Building using Dockerfile and deploying container to Cloud Run service [wrenfield-triage] in project [your-project-id] region [europe-west2]
+Building and deploying new service...
+Validating configuration.......done
+Creating Container Repository..................................................done
+Uploading sources........................done
+failed
+Deployment failed
+ERROR: (gcloud.run.deploy) INVALID_ARGUMENT: Invalid build request. could not resolve source: googleapi: Error 403: your-project-number-compute@developer.gserviceaccount.com does not have storage.objects.get access to the Google Cloud Storage object. Permission 'storage.objects.get' denied on resource '//storage.googleapis.com/projects/_/buckets/run-sources-your-project-id-europe-west2/objects/services/wrenfield-triage/1798249389.555383-c082c1682c5347e3bbf1e8b694f0fd36.zip' (or it may not exist)., forbidden
+Cleaning up the temp folder: ~/source/adk-in-production/out/cloud/build-run
+Deploy failed: Command '['gcloud.cmd', 'run', 'deploy', 'wrenfield-triage', '--source', '~/source/adk-in-production/out/cloud/build-run', '--project', 'your-project-id', '--region', 'europe-west2', '--port', '8000', '--update-env-vars', 'GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_PROJECT=your-project-id,GOOGLE_CLOUD_LOCATION=europe-west2', '--verbosity', 'error', '--labels', 'created-by=adk', '--service-account=wrenfield-run-agent@your-project-id.iam.gserviceaccount.com', '--no-allow-unauthenticated', '--min-instances=0', '--max-instances=1', '--quiet']' returned non-zero exit status 1.
