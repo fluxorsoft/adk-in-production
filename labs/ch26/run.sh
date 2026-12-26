@@ -30,7 +30,7 @@ for c in d["eval_case_results"]:
     m = {x["metric_name"]: x for x in c["overall_eval_metric_results"]}
     h = m.get("hallucinations_v1", {})
     inv = c["eval_metric_result_per_invocation"][0]["actual_invocation"]["final_response"]
-    said = " ".join(p.get("text") or "" for p in (inv or {}).get("parts") or [])
+    said = " ".join((p.get("text") or "").replace("\n", " ") for p in (inv or {}).get("parts") or [])
     print(f"  {c['eval_id']:32s} hallucinations_v1 {h.get('score')} {h.get('eval_status')}\n      said: {said[:170]}")
 EOF
 }

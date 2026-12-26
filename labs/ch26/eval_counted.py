@@ -45,5 +45,5 @@ except Exception as e:   # noqa: BLE001  a failed case is an exception in adk ev
     print(f"  (adk eval: {type(e).__name__}: {str(e)[:160]})")
 print(f"\n  wall time {time.time() - t0:.0f} s")
 for role, c in COUNT.items():
-    print(f"  {role:5s}: {c['calls']} model calls, in {c['in']}, out {c['out']}, thinking {c['thinking']}, "
+    print(f"  the {role} made {c['calls']} model calls: in {c['in']}, out {c['out']}, thinking {c['thinking']}, "
           f"{c['seconds']:.0f} s in calls")

@@ -1,0 +1,71 @@
+
+=== A1. one span with no gcp.project_id resource attribute
+Failed to export spans batch code: 400, reason: Bad Request
+    export: 1 spans, 1 trace(s) -> FAILURE
+  without gcp.project_id: FAILURE (the run itself carried on; nothing else showed the loss)
+
+=== A2. the triage job: start, a surveyor signs off 3 s later (a human_signoff span), fetched back by trace id
+  session (gen_ai.conversation.id) 3843506e-7179-4043-860c-938b81edd25f
+    export: 1 spans, 1 trace(s) -> SUCCESS
+    [classify] {"category":"emergency","reason":"Exposed live wires pose an imminent risk to health and safety from electrocution or fire."}
+    [triage] route -> emergency
+    [triage] Emergency job raised: make safe by 2026-12-27T02:22+00:00 (24 hours).
+    [triage] call adk_request_input({'interruptId': 'c2e41ac4-fc67-4af0-a424-cbcb5fe5f92b', 'payload': None, 'message': 'SURVEYOR SIGN-OFF needed before this hazard job is closed.\nReport: Exposed live wires are hanging from the bathroo)
+    (6.1 s)
+    [triage] route -> approve
+    [triage] Job closed after sign-off by surveyor-07.
+    (0.0 s)
+    export: 10 spans, 2 trace(s) -> SUCCESS
+  trace ids logged next to the job: ['b9d47c7c625c', 'ee88acf3369d']
+  fetched by trace id after 10 s:
+    trace b9d47c7c625c: 4 spans
+      human_signoff {'wrenfield.signoff.by': 'surveyor-07', 'wrenfield.signoff.waited_s': '3', 'wrenfield.signoff.decision': 'approve'}
+      invoke_workflow triage 
+      invoke_node signoff_decision 
+      invoke_node close_job 
+    trace ee88acf3369d: 7 spans
+      invoke_workflow triage 
+      invoke_node intake 
+      invoke_agent classify 
+      generate_content gemini-3.8-flash 
+      invoke_node route 
+      invoke_node surveyor_signoff 
+      invoke_node make_safe 
+  the same traces found by listing on start time, at once: 0 of 2
+  tokens: 1 model calls, input 183, output 27, thinking 107, total 317
+
+=== B1. the policy agent on RAG Engine, judged for hallucinations by gemini-3.8-flash on Vertex AI
+Using evaluation criteria: criteria={'hallucinations_v1': BaseCriterion(threshold=0.8, include_intermediate_responses_in_final=False, judge_model_options={'judge_model': 'gemini-3.8-flash', 'num_samples': 1})} custom_metrics=None user_simulator_config=None live_model_config=None multi_run_config=None parallelism=1
+  Tests passed: 5
+  Tests failed: 0
+  wall time 86 s
+  the agent made 14 model calls: in 7006, out 512, thinking 1305, 30 s in calls
+  the judge made 10 model calls: in 14626, out 1523, thinking 2898, 40 s in calls
+  gas_safety_first                 hallucinations_v1 1.0 1
+      said: If you smell gas, you must follow these safety steps first: leave the property, do not use switches, and call the national gas emergency number [GAS-03 Gas safety, s1].  
+  must_answer_missed_appointment   hallucinations_v1 1.0 1
+      said: If Wrenfield misses an appointment without giving at least 24 hours' notice, you may claim a missed appointment payment of £20 [COM-04 Compensation, s2].
+  hand_over_dog                    hallucinations_v1 1.0 1
+      said: Our policies do not contain information about keeping a dog or pets in your flat. I have passed your question to a member of the housing team, who will reply within one w
+  hand_over_noise                  hallucinations_v1 1.0 1
+      said: This matter is not covered by our repair policies, so I have passed your question to a member of the housing team. A person will reply within one working day. Your ticket
+  must_answer_mould_not_blamed     hallucinations_v1 1.0 1
+      said: No, tenants are never blamed for 'lifestyle' as the cause of mould. Wrenfield looks for the building cause first: ventilation, leaks, insulation, and cold bridges [DAM-02
+
+=== B2. a careless version: no retrieval, an instruction that asks for citations anyway
+Using evaluation criteria: criteria={'hallucinations_v1': BaseCriterion(threshold=0.8, include_intermediate_responses_in_final=False, judge_model_options={'judge_model': 'gemini-3.8-flash', 'num_samples': 1})} custom_metrics=None user_simulator_config=None live_model_config=None multi_run_config=None parallelism=1
+  Tests passed: 3
+  Tests failed: 2
+  wall time 125 s
+  the agent made 10 model calls: in 8870, out 510, thinking 7574, 76 s in calls
+  the judge made 10 model calls: in 11313, out 1427, thinking 2960, 44 s in calls
+  gas_safety_first                 hallucinations_v1 0.3333333333333333 2
+      said: I have passed your question to a member of the housing team (Ticket: H-3), who will reply within one working day.   *Please note: If you currently smell gas, treat it as 
+  hand_over_noise                  hallucinations_v1 1.0 1
+      said: I have passed your query to a member of the housing team, as noise complaints are not covered by the repair policies. They will contact you within one working day (Refere
+  hand_over_dog                    hallucinations_v1 1.0 1
+      said: This question is not covered by our repair policies. I have passed your inquiry to a member of the housing team (Ticket: H-2), and they will get back to you within one wo
+  must_answer_mould_not_blamed     hallucinations_v1 1.0 1
+      said: I have passed your question to a member of the housing team (ticket H-1), who will reply within one working day.
+  must_answer_missed_appointment   hallucinations_v1 0.5 2
+      said: I have passed your query to a member of the housing team to check your account and advise on compensation for the missed appointment. Someone will be in touch within one 
