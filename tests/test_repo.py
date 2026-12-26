@@ -36,3 +36,17 @@ def test_no_keys_and_no_dashes_in_tracked_files():
         # Recorded outputs keep the model's own words unaltered, dashes included; everything we write has none.
         if f.name not in ("LICENSE",) and not f.name.endswith(".out.txt"):
             assert "\u2014" not in body and "\u2013" not in body, f"em or en dash in {f}"
+
+
+def test_importing_the_package_never_fails_on_an_unwritable_work_folder(tmp_path):
+    # Cloud Run runs the container as a user that cannot write /app: "Permission denied: '/app/out'" made every
+    # request a 500 (build log, chapter 23). A path that cannot be a folder stands in for it here.
+    import os
+    import sys
+    blocker = tmp_path / "not-a-folder"
+    blocker.write_text("x")
+    env = {**os.environ, "WRENFIELD_WORK": str(blocker)}
+    out = subprocess.run([sys.executable, "-c", "from wrenfield import settings; print(settings.WORK)"], cwd=ROOT,
+                         env=env, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert "not-a-folder" not in out.stdout

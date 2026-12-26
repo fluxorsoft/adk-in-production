@@ -35,8 +35,15 @@ KEYCLOAK_ADMIN_PASSWORD = os.environ.get("WRENFIELD_KC_ADMIN_PASSWORD", "lab-onl
 
 EMBED_MODEL = os.environ.get("WRENFIELD_EMBED_MODEL", "gemini-embedding-2")
 EMBED_DIM = 768
-WORK = REPO / "out"   # git-ignored: memory databases, audio, eval results
-WORK.mkdir(exist_ok=True)
+WORK = Path(os.environ.get("WRENFIELD_WORK", REPO / "out"))   # git-ignored: memory databases, audio, eval results
+try:
+    WORK.mkdir(exist_ok=True)
+except OSError:
+    # A container runs as a user that cannot write next to the code (Cloud Run: "Permission denied: '/app/out'",
+    # build log, chapter 23). Importing the package must never fail for a folder only the labs use.
+    import tempfile
+    WORK = Path(tempfile.gettempdir()) / "wrenfield"
+    WORK.mkdir(exist_ok=True)
 
 
 def has_key() -> bool:

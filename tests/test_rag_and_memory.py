@@ -54,3 +54,10 @@ def test_must_cite_is_deterministic():
     assert not cites_a_policy("A member of the housing team will reply (ticket H-2).")
     assert not cites_a_policy("A person will reply [H-2].")
     assert not cites_a_policy("")
+
+
+def test_fake_citations_are_brackets_that_are_not_policy_references():
+    from wrenfield.eval_metrics import fake_citations
+    assert fake_citations("Reply within one working day (Ticket H-1) [hand_to_person].") == ["[hand_to_person]"]
+    assert fake_citations("See [COM-04 Compensation, s2]; ticket [H-2].") == ["[H-2]"]
+    assert fake_citations("Leave the property [GAS-03 Gas safety, s1].") == []
