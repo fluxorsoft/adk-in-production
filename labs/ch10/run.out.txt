@@ -1,0 +1,42 @@
+== graph 1: no model
+
+  report: Hi, 14 Example Road, AB1 2CD. The gate latch is broken.
+    [lookup] state+=['house', 'postcode', 'report']
+    [lookup] route=valid
+    [lookup] output={'tenancy': 'T-10442'}
+    [lookup] output={'open_jobs': 1}
+    [lookup] output={'find_tenancy': {'tenancy': 'T-10442'}, 'open_jobs': {'open_jobs': 1}}
+    [lookup] state+=['tenancy']; says 'Tenancy T-10442; open jobs: 1.'
+    (0.01 s)
+
+  report: Hi, my gate latch is broken.
+    [lookup] state+=['house', 'postcode', 'report']
+    [lookup] route=invalid
+    [lookup] says 'I could not find a postcode. Please tell me your postcode.'
+    (0.00 s)
+
+== graph 2: one agent node, routes on its structured answer
+
+  report: There is a strong smell of gas in the kitchen at 16 Example Road, AB1 2CD.
+    [classify_and_route] state+=['house', 'postcode', 'report']
+    [classify] state+=['kind']; output={'category': 'emergency'}; says '{\n  "category": "emergency"\n}'
+    [classify_and_route] route=emergency
+    [classify_and_route] says '-> emergency queue'
+    (4.18 s)
+
+  report: Black mould is growing behind the wardrobe at 14 Example Road, AB1 2CD.
+    [classify_and_route] state+=['house', 'postcode', 'report']
+    [classify] state+=['kind']; output={'category': 'damp_and_mould'}; says '{\n  "category": "damp_and_mould"\n}'
+    [classify_and_route] route=damp_and_mould
+    [classify_and_route] says '-> damp_and_mould queue'
+    (0.36 s)
+
+  report: The gate latch is broken at 14 Example Road, AB1 2CD.
+    [classify_and_route] state+=['house', 'postcode', 'report']
+Model gemini-3.5-flash-lite failed with status 503; falling back to the next model.
+    [classify] state+=['kind']; output={'category': 'routine'}; says '{"category": "routine"}'
+    [classify_and_route] route=routine
+    [classify_and_route] says '-> routine queue'
+    (2.25 s)
+
+tokens: 3 model calls, input 197, output 34, thinking 0, total 231
