@@ -24,6 +24,15 @@ def test_rejection_remembered_then_blocked():
     assert block_repeat_after_rejection(SimpleNamespace(name="look_up_tenancy"), {}, ctx) is None
 
 
+def test_waiting_for_a_person_is_not_a_rejection():
+    # ADK's interim answer while the person decides contains the word "reject" (found live in chapter 6).
+    tool, ctx = SimpleNamespace(name="raise_repair"), _ctx()
+    pending = {"error": "This tool call requires confirmation, please approve or reject."}
+    assert not is_rejection(pending)
+    remember_rejection(tool, {}, ctx, pending)
+    assert block_repeat_after_rejection(tool, {}, ctx) is None
+
+
 def test_approval_is_not_a_rejection():
     tool, ctx = SimpleNamespace(name="raise_repair"), _ctx()
     remember_rejection(tool, {}, ctx, {"job": "R-1000", "status": "open"})

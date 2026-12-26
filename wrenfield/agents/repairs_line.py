@@ -24,9 +24,17 @@ REJECTION_RULE = (
     "a technical problem: a person made a decision.")
 
 
+ADK_REJECTED = "This tool call is rejected."   # google/adk/tools/function_tool.py, ADK 2.17.1
+
+
 def is_rejection(tool_response) -> bool:
-    """ADK's answer when a person says no to a confirmation is an error that mentions the rejection."""
-    return isinstance(tool_response, dict) and "reject" in str(tool_response.get("error", "")).lower()
+    """True only for ADK's exact answer when a person says no.
+
+    Not a substring match on "reject": while ADK waits for the person, the tool's interim answer is "This tool call
+    requires confirmation, please approve or reject." A loose match read that as a rejection, so an APPROVED call
+    was then blocked (build log, chapter 6). It failed safe, which is why it looked fine.
+    """
+    return isinstance(tool_response, dict) and tool_response.get("error") == ADK_REJECTED
 
 
 def remember_rejection(tool, args, tool_context, tool_response):
@@ -45,10 +53,16 @@ def block_repeat_after_rejection(tool, args, tool_context):
     return None
 
 
-def build(model=None, confirm: bool = True, with_rule: bool = True, name: str = "repairs_line") -> Agent:
-    """confirm=False is chapter 5's first agent; chapter 6 adds the confirmation, then the rejection rule."""
+def build(model=None, confirm: bool = True, with_rule: bool = True, with_callbacks: bool | None = None,
+          name: str = "repairs_line") -> Agent:
+    """confirm=False is chapter 5's first agent; chapter 6 adds the confirmation, then the rejection rule.
+
+    with_rule puts the rule in the instruction (a request to the model); with_callbacks adds the two callbacks (a
+    rule the model cannot talk its way past). By default both go together.
+    """
+    callbacks = with_rule if with_callbacks is None else with_callbacks
     kw = dict(before_tool_callback=block_repeat_after_rejection, after_tool_callback=remember_rejection) \
-        if (confirm and with_rule) else {}
+        if (confirm and callbacks) else {}
     raise_tool = FunctionTool(func=raise_repair, require_confirmation=True) if confirm else raise_repair
     return Agent(name=name, model=model or settings.model_chain(),
                  instruction=INSTRUCTION + (REJECTION_RULE if (confirm and with_rule) else ""),
