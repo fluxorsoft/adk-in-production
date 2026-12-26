@@ -12,13 +12,17 @@ bash labs/ch29/run.sh 2>&1 | tee labs/ch29/my-run.txt
 | 1. capture | a plugin | rejections, hand-overs, guardrail blocks, failed evals become records | `out/improve/records.jsonl` |
 | 2. make a case | a script | every record becomes an eval case | `evals/loop.evalset.json`, `evals/gate/loop.jsonl` |
 | 3. propose | an agent | a new instruction or rubric text, nothing else | `out/improve/candidates/`, `improve/proposals.jsonl` |
-| 4. gate | a script | the whole eval set and a held-out set the loop never sees, before and after | `improve/gates.jsonl` |
+| 4. gate | a script | the whole eval set and a held-out set the loop never sees, before and after: passed, failed or inconclusive | `improve/gates.jsonl` |
 | 5. approve | a person | accept or reject, by name, with a reason | `improve/approvals.jsonl` and the real file |
 | 6. measure | a script | acceptance rate, time from fault to test, time to an accepted change | the screen |
 
 The seed records in `improve/seed_records.jsonl` are real faults from the earlier labs: the policy agent citing a
 policy it never retrieved (chapter 20), the repairs line asking again after a person rejected the job (chapter 6), and
 an eval that passed against an empty index (chapter 20).
+
+A case whose model call failed (a 429 or a stalled request on the free tier) has no result. The gate runs it again
+after a pause; if it still has none, the verdict is **inconclusive**, never passed: run `python -m improve.gate <id>`
+again later (after the daily cap resets at midnight Pacific time).
 
 `improve/guard.py` is the fence: the proposer may change `wrenfield/instructions/*.txt`, or the rubric text inside
 `evals/*.config.json` and nothing else in it. Tests, eval sets, the held-out set, thresholds, the gate, the guard
