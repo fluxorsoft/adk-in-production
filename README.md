@@ -2,8 +2,144 @@
 
 The labs for the book *ADK in Production: Build, test, govern and run AI agents that finish the job with the
 open-source ADK 2.0, on any laptop or cloud*. One folder per chapter under `labs/`, each with a `run.sh` and the
-output it produced when it was recorded.
+output it produced when it was recorded (`*.out.txt`), so you can compare your run with ours.
 
-The running example is **Wrenfield Homes**, an invented housing association in England, and its repairs line.
+The running example is **Wrenfield Homes**, an invented housing association in England, and its repairs line under
+Awaab's Law. Every name, address, policy, job and number is invented. Test values only: the published test card
+`4111 1111 1111 1111` and the HMRC example NI number `QQ 12 34 56 C`; `example.com` and Example Road.
 
-Work in progress: the labs are added chapter by chapter.
+This README covers the **open-source path** (chapters 4 to 22): Google's Agent Development Kit (ADK 2.17.1, Python)
+with the Gemini API free tier or a local model, and four services in Docker Compose on your own machine.
+
+## What you need
+
+| | |
+|---|---|
+| Machine | Linux, macOS or Windows (WSL 2 or Git Bash) with Docker; tested on Ubuntu 24.04 |
+| Memory for Docker | 8 GB with Ollama (peak measured in chapter 4); 4 GB without it (`up.sh --no-ollama`) |
+| CPU | 4 cores or more (Ollama answers in 20 to 30 s on 8 cloud vCPUs) |
+| Disk | 20 GB free (images about 10 GB, the local model 2 GB) |
+| Software | Docker with Compose v2.20+, Python 3.11 to 3.14 with venv, git, bash, ffmpeg (chapter 14 only) |
+| A model | a free Gemini API key from Google AI Studio, or none at all (Ollama on your CPU) |
+| Cost | nothing on the free tier. On a Google Cloud Spot VM about USD 0.07 an hour (free trial credit) |
+
+## Step 1. Choose where to run it
+
+- **Your own Linux machine or laptop**: go to step 2.
+- **A Google Cloud Spot VM** (what the book was tested on): no public SSH, reached through IAP only.
+
+  ```bash
+  PROJECT=your-project-id bash scripts/vm-create.sh      # VPC, subnet, IAP-only firewall, e2-standard-8 Spot VM
+  gcloud compute start-iap-tunnel adk-lab-vm 22 --zone=europe-west2-b --local-host-port=localhost:2225 \
+    --project=your-project-id                           # leave running; the first try may fail with 4047, retry
+  ssh -i ~/.ssh/adk-lab-vm -p 2225 lab@localhost         # in another terminal
+  ```
+
+  Delete it all when you finish: `PROJECT=your-project-id bash scripts/vm-delete.sh` (it lists what is left; every
+  list should be empty). A Spot VM can be stopped by Google at any time; it is then deleted, and you start again.
+
+## Step 2. Install Docker, Python and ffmpeg
+
+Ubuntu 24.04 (65 seconds on the test VM):
+
+```bash
+sudo apt-get update
+sudo apt-get install -y docker.io docker-compose-v2 docker-buildx python3-venv python3-pip git ffmpeg
+sudo usermod -aG docker "$USER"      # then log out and in again
+```
+
+On a brand-new VM, `apt-get` can fail for the first minute while the system updates itself; run it again.
+macOS and Windows: Docker Desktop (give it 8 GB in Settings > Resources; on Windows WSL 2 gets half your RAM by
+default, set `memory=8GB` in `%UserProfile%\.wslconfig`), Python 3.12 from python.org, Git for Windows (Git Bash).
+
+## Step 3. Get the code
+
+```bash
+git clone https://github.com/fluxorsoft/adk-in-production.git
+cd adk-in-production
+```
+
+## Step 4. A free Gemini API key (optional, recommended)
+
+1. Open Google AI Studio (aistudio.google.com), sign in, and create an API key in a project **with no billing
+   account**. A key in a project with billing is charged.
+2. Save it where the labs look for it (git-ignored; never commit it):
+
+   ```bash
+   cp .env.example .env
+   chmod 600 .env
+   # edit .env: GEMINI_API_KEY=your-key
+   ```
+
+**Fake data only.** On the free tier Google may use prompts and answers to improve its products. Never type real
+tenant data into the labs.
+
+**Free-tier limits** (measured while building the labs, December 2026; they change, check AI Studio):
+
+| Model | Used for | Limit we hit |
+|---|---|---|
+| `gemini-3.5-flash-lite` | the main model | about 20 requests a minute |
+| `gemini-3.1-flash-lite` | fallback, eval judge, simulated tenant | about 20 requests a minute |
+| `gemini-3.5-flash` | not used | counted against `gemini-3.6-flash`: **20 requests a day** |
+| `gemini-3.8-live` | voice (chapter 14) | worked for every call we made |
+| `gemini-embedding-2` | policies and memories (chapters 9, 15) | worked for every call we made |
+
+The labs use a chain: `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite` when the first answers 429 (quota) or
+5xx (busy), and Ollama when there is no key. Chapter 5 explains it; chapter 22 counts what each lab spends.
+
+## Step 5. Check the machine, start the lab
+
+```bash
+bash scripts/preflight.sh     # OK / WARN / FAIL per check
+bash scripts/up.sh            # Python venv, PostgreSQL+pgvector, Jaeger, Keycloak, Ollama + qwen2.5:3b
+```
+
+| Service | Port (127.0.0.1 only) | Chapters |
+|---|---|---|
+| PostgreSQL 17 + pgvector | 5432 | 7, 9, 12, 15 |
+| Jaeger 2.13 | 16686 (UI), 4318 (OTLP) | 21 |
+| Keycloak 26.4 | 8180 | 17 |
+| Ollama 0.40 + qwen2.5:3b | 11434 | 5 |
+
+Passwords default to `lab-only`: nothing listens beyond this machine. To look at a web page on a VM, forward the port
+through the tunnel: `ssh -i ~/.ssh/adk-lab-vm -p 2225 -L 16686:127.0.0.1:16686 lab@localhost`, then open
+http://localhost:16686.
+
+## Step 6. Run a lab
+
+Every lab runs from the repo root and prints what it does; compare with the recorded output next to it.
+
+```bash
+bash labs/ch05/run.sh 2>&1 | tee labs/ch05/my-run.txt
+```
+
+LABS_TABLE
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest -q     # no network, no keys: every finding that can be a unit check is one
+.venv/bin/ruff check .
+```
+
+## Stop and clean up
+
+```bash
+bash scripts/down.sh            # stop the containers, keep the data
+bash scripts/down.sh --wipe     # also delete the volumes and out/
+PROJECT=your-project-id bash scripts/vm-delete.sh   # if you made the VM: deletes VM, firewall, subnet, VPC, key
+```
+
+## Troubleshooting
+
+- **TLS errors on a work laptop** (`CERTIFICATE_VERIFY_FAILED`): your network inspects TLS. Install the `truststore`
+  package and add `import truststore; truststore.inject_into_ssl()` at the top of the lab's Python file, or run the
+  labs on a cloud VM.
+- **429 RESOURCE_EXHAUSTED** with "retry in 9h": a daily free-tier cap. The chain moves to the fallback model; the
+  daily cap resets at midnight Pacific time.
+- **503 UNAVAILABLE "high demand"**: the free tier is busy. The chain falls back; workflows retry their model step.
+- **Both GEMINI_API_KEY and GOOGLE_API_KEY set**: google-genai uses GOOGLE_API_KEY. The labs drop it; keep one.
+
+## Licence
+
+Apache 2.0 (see `LICENSE` and `NOTICE`).
