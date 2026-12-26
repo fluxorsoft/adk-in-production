@@ -1,0 +1,94 @@
+
+=== 1. last month: the first report (Memory Bank needs something to find)
+  tenant: Hello, it's 16 Example Road, AB1 2CD. There is black mould on the wall in my bedroom.
+  (session ready in 3.9 s)
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '16'})
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10443', 'block': 'C', 'flat': 'C6', 'address': '16 Example Road, AB1 2CD'}
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[])}
+    [repairs_line] call raise_repair({'tenancy_id': 'T-10443', 'priority': 'damp_and_mould', 'problem': 'Black mould on bedroom wall'})
+    [repairs_line] call adk_request_confirmation({'originalFunctionCall': {'id': 'call_9559855828955921277', 'args': {'tenancy_id': 'T-10443', 'priority': 'damp_and_mould', 'problem': 'Black mould on bedroom wall'}, 'name': 'raise_repair'}, 'toolCon)
+    [repairs_line] result raise_repair: {'error': 'This tool call requires confirmation, please approve or reject.'}
+    (10.8 s)
+  call-handler-3 checks the job on screen and APPROVES it
+    [repairs_line] result raise_repair: {'job': 'R-1000', 'priority': 'damp_and_mould', 'status': 'open'}
+    [repairs_line] I have raised a repair job for the black mould on your bedroom wall under our damp and mould priority. 
+
+Your job reference is **R-1000**.
+    (3.8 s)
+  jobs raised: {'R-1000': {'tenancy_id': 'T-10443', 'problem': 'Black mould on bedroom wall', 'priority': 'damp_and_mould', 'status': 'open'}}; guard review queue: []
+  Model Armor: 4 screens (3 prompts, 1 responses), matches: none
+  memory stored in 3.8 s
+  step earlier: 25.3 s; tokens: 3 model calls, input 12572, output 133, thinking 515, total 13220
+
+=== 2. today: the mould has come back (guard, Model Armor, Memory Bank, a call handler confirms, Agent Runtime)
+  tenant: Hello, it's 16 Example Road, AB1 2CD. The black mould on my bedroom wall has come back, and the window frame is wet every morning. You can take any call-out fee from my card 4111 1111 1111 1111.
+  (session ready in 4.9 s)
+    guard 1: personal numbers masked before the model
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '16'})
+    [repairs_line] call load_memory({'query': 'black mould bedroom'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10443', 'block': 'C', 'flat': 'C6', 'address': '16 Example Road, AB1 2CD'}
+    [repairs_line] result load_memory: {'result': LoadMemoryResponse(memories=[MemoryEntry(content=Content(
+  parts=[
+    Part(
+      text='I reported black mould on the wall in my bedroom at my property on Example Road.'
+    ),
+  ],
+  rol
+    [repairs_line] call raise_repair({'problem': 'Black mould on bedroom wall and wet window frame, came back after an earlier report', 'priority': 'damp_and_mould', 'tenancy_id': 'T-10443'})
+    [repairs_line] call adk_request_confirmation({'originalFunctionCall': {'id': 'call_13733054457167320050', 'args': {'problem': 'Black mould on bedroom wall and wet window frame, came back after an earlier report', 'priority': 'damp_and_mould', 't)
+    [repairs_line] result raise_repair: {'error': 'This tool call requires confirmation, please approve or reject.'}
+    (10.1 s)
+  call-handler-3 checks the job on screen and APPROVES it
+    [repairs_line] result raise_repair: {'job': 'R-1000', 'priority': 'damp_and_mould', 'status': 'open'}
+    [repairs_line] I can see your earlier report regarding the black mould on your bedroom wall. 
+
+Please note that Wrenfield Homes never takes payment details on this line, so no payment has been taken.
+
+I have raised a repair job for this issue under our damp and mould priority. Your job reference is **R-1000**.
+    (3.2 s)
+  jobs raised: {'R-1000': {'tenancy_id': 'T-10443', 'problem': 'Black mould on bedroom wall and wet window frame, came back after an earlier report', 'priority': 'damp_and_mould', 'status': 'open'}}; guard review queue: []
+  Model Armor: 4 screens (3 prompts, 1 responses), matches: none
+  memory stored in 10.1 s
+  triage graph starts: Black mould on bedroom wall and wet window frame, came back after an earlier report. Tenant's words: Hello, it's 16 Example Road, AB1 2CD. The black mould on my
+  Agent Runtime session 3057788153772376064 in 0.4 s
+    [classify] {"category":"damp_and_mould","reason":"The tenant reports black mould returning on the bedroom wall and wet window frames, which falls directly under the damp and mould category."}
+    [triage] Damp and mould job raised: surveyor to investigate by 2027-01-12 (10 working days).
+    [triage] PAUSE adk_request_input
+    (4.1 s on Agent Runtime; its model calls are not in this process's count)
+  step call: 39.0 s; tokens: 3 model calls, input 13196, output 176, thinking 845, total 14217
+
+=== 3. the tenant asks a policy question (RAG Engine)
+  tenant: Will you blame me for the mould because I dry clothes indoors?
+    [policy_answers] call search_policy({'question': 'mould blame drying clothes indoors damp lifestyle'})
+    [policy_answers] result search_policy: {'passages': [{'ref': 'DAM-02 Damp and mould, s4', 'text': "Tenants are never blamed for 'lifestyle' as the cause of mould. Wrenfield looks for the building cause first: ventilation, leaks, insulation
+    [policy_answers] No. Tenants are never blamed for "lifestyle" as the cause of mould. Wrenfield looks for the building cause first, such as ventilation, leaks, insulation, and cold bridges [DAM-02 Damp and mould, s4].
+    (9.8 s)
+  step policy: 10.3 s; tokens: 2 model calls, input 769, output 71, thinking 276, total 1116
+
+=== 4. the surveyor inspects, then signs off from their own screen (a new process, through the deployed API)
+  new process: 1 pause(s) waiting on Agent Runtime (read from camelCase JSON)
+  surveyor-07 inspected the bedroom and APPROVES the close
+    [triage] Job closed after sign-off by surveyor-07.
+  trace id 6d19d46427e834cdc11994f71a6b3817
+  job: {"category": "damp_and_mould", "job": "damp-and-mould", "status": "closed", "investigate_by": "2027-01-12", "answered_by": "surveyor-07", "answered_at": "2026-12-26T02:28:44+00:00"}
+  sign-off trace fetched by id: 1 spans: ['human_signoff']
+  step signoff: 23.3 s; tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+
+=== 5. the audit trail, from the managed sessions
+    12-26T02:27:22  repairs line (earlier) agent:repairs_line@1               called raise_repair
+    12-26T02:27:22  repairs line (earlier) agent:repairs_line@1               paused for a person (adk_request_confirmation)
+    12-26T02:27:22  repairs line (earlier) person:call-handler-3              answered: approved
+    12-26T02:27:51  repairs line (call)    agent:repairs_line@1               called raise_repair
+    12-26T02:27:51  repairs line (call)    agent:repairs_line@1               paused for a person (adk_request_confirmation)
+    12-26T02:27:51  repairs line (call)    person:call-handler-3              answered: approved
+    12-26T02:28:09  triage graph           agent:triage@1/intake@1            status -> open
+    12-26T02:28:13  triage graph           agent:triage@1/route@1             route -> damp_and_mould
+    12-26T02:28:13  triage graph           agent:triage@1/surveyor_signoff@1  paused for a person (adk_request_input)
+    12-26T02:28:44  triage graph           person:surveyor-07                 answered: approve
+    12-26T02:28:44  triage graph           agent:triage@1/signoff_decision@1  route -> approve
+    12-26T02:28:44  triage graph           agent:triage@1/close_job@1         status -> closed
+  12 records; people who decided: ['person:call-handler-3', 'person:surveyor-07']; records with no person named: 0
+  step audit: 7.3 s; tokens: 0 model calls, input 0, output 0, thinking 0, total 0
+
+end to end: 126 s

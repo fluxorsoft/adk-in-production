@@ -94,12 +94,27 @@ def services():
     return DatabaseSessionService(settings.DB_URL), PgVectorMemoryService()
 
 
+ARMOR: list[tuple[str, str]] = []   # Model Armor screens in this process
+
+
 def plugins(guard):
     if PATH != "cloud":
         return [guard]
     from google.adk.integrations.model_armor import ModelArmorConfig, ModelArmorPlugin
+
+    class CountedArmor(ModelArmorPlugin):  # the plugin is silent when nothing matches: count its screens to see it
+        async def _sanitize_user_prompt(self, text, template_name):
+            r = await super()._sanitize_user_prompt(text, template_name)
+            ARMOR.append(("prompt", r.filter_match_state.name))
+            return r
+
+        async def _sanitize_model_response(self, text, template_name):
+            r = await super()._sanitize_model_response(text, template_name)
+            ARMOR.append(("response", r.filter_match_state.name))
+            return r
+
     tpl = f"projects/{gcp.PROJECT}/locations/{gcp.DATA_REGION}/templates/wrenfield-guard"
-    return [guard, ModelArmorPlugin(config=ModelArmorConfig(
+    return [guard, CountedArmor(config=ModelArmorConfig(
         prompt_template_name=tpl, response_template_name=tpl, deidentify_sensitive_data=True,
         input_blocked_message="I can't act on that message. A member of staff will review it."))]
 
@@ -134,6 +149,10 @@ async def call(words: str, first: bool) -> None:
             await turn(runner, TENANT, s.id, answer(fc.id, fc.name, ToolConfirmation(
                 confirmed=True, payload={"by": HANDLER}).model_dump()))
     print(f"  jobs raised: {JOBS}; guard review queue: {[x['kind'] for x in guard.review_queue]}")
+    if PATH == "cloud":
+        found = [d for d, m in ARMOR if m == "MATCH_FOUND"]
+        print(f"  Model Armor: {len(ARMOR)} screens ({sum(d == 'prompt' for d, _ in ARMOR)} prompts, "
+              f"{sum(d == 'response' for d, _ in ARMOR)} responses), matches: {found or 'none'}")
     await remember(mem, svc, s)
     save(**{"earlier_session" if first else "call_session": s.id})
     if first:
