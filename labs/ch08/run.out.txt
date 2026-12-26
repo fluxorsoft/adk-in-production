@@ -1,0 +1,24 @@
+== 1. every callback point, in order
+    + 0.00s  before_run             invocation e-ca458b1b...
+    + 0.00s  before_agent           repairs_line
+    + 0.06s  before_model           1 contents, 2 tools
+    + 0.86s  after_model            call look_up_tenancy; tokens in 331
+    + 0.86s  before_tool            look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+    + 0.86s  after_tool             look_up_tenancy -> {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Roa
+    + 0.87s  before_model           3 contents, 2 tools
+    + 3.46s  after_model            call raise_repair; tokens in 418
+    + 3.46s  before_tool            raise_repair({'problem': 'Hallway light switch is loose', 'tenancy_id': 'T-10442', 'priority': 'routine'})
+    + 3.46s  after_tool             raise_repair -> {'job': 'R-1000', 'priority': 'routine', 'status': 'open'}
+    + 3.46s  before_model           5 contents, 2 tools
+    + 4.29s  after_model            text; tokens in 491
+    + 4.29s  after_agent            repairs_line
+    + 4.29s  after_run              
+    (4.7 s)
+   points seen: before_run, before_agent, before_model, after_model, before_tool, after_tool, after_agent, after_run
+
+== 2. guard plugin preview: the card number never reaches the model or the session
+    guard 1: personal numbers masked before the model
+    (2.8 s)
+   the model saw:       '14 Example Road, AB1 2CD, my door lock is broken. Charge the call-out to [card number removed].'
+   the session stored:  '14 Example Road, AB1 2CD, my door lock is broken. Charge the call-out to [card number removed].'
+   tokens: 6 model calls, input 2508, output 180, thinking 0, total 2688
