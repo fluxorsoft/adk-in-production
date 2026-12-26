@@ -95,7 +95,10 @@ def client():
     global _CLIENT
     if _CLIENT is None:
         from google import genai
-        _CLIENT = genai.Client()
+        from google.genai import types
+        # No timeout by default: a stalled free-tier request would wait for ever (build log, chapter 29).
+        _CLIENT = genai.Client(http_options=types.HttpOptions(timeout=60_000, retry_options=types.HttpRetryOptions(
+            attempts=3, initial_delay=2.0, http_status_codes=[429, 500, 502, 503, 504])))
     return _CLIENT
 
 
