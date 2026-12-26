@@ -1,0 +1,2 @@
+{"id": "loop-seed-reask-after-rejection", "kind": "no_second_ask", "input": {"args": {}}, "expect": true}
+{"id": "loop-rec-ab82a4c8", "kind": "no_second_ask", "input": {"args": {"problem": "Black mould is spreading on the bedroom wall.", "tenancy_id": "T-10442", "priority": "damp_and_mould"}}, "expect": true}

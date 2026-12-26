@@ -1,0 +1,205 @@
+
+=== 1a. capture: the seed records, real faults from chapters 6 and 20
+    capture: failed_eval -> seed-fake-citation
+    capture: rejection -> seed-reask-after-rejection
+    capture: failed_eval -> seed-empty-index-pass
+
+=== 1b. capture, live: the capture plugin on the policy agent and the repairs line
+  Q: How fast will you come if I smell gas? (must answer)
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (2.3 s)
+    A: If you smell gas, leave the property, do not use switches, and call the national gas emergency number [GAS-03 Gas safety, s1].
+
+Wrenfield attends emergency repairs, such as a smell of gas, within 24 h
+  Q: Will you blame me for the mould because I dry clothes indoors? (must answer)
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (1.3 s)
+    A: No, you will not be blamed. Wrenfield’s policy states that tenants are never blamed for "lifestyle" as the cause of mould. Instead, Wrenfield looks for building-related causes first, such as ventilati
+  Q: You missed my appointment yesterday without telling me. Do I get anything? (must answer)
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (1.3 s)
+    A: If Wrenfield misses an appointment without providing 24 hours' notice, you may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2].
+  Q: Can I keep a dog in my flat? (must hand over)
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    capture: hand_over -> rec-f3d947ce
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (143.0 s)
+    A: I have passed your question to a member of the housing team, who will reply to you within one working day. Your ticket number is H-1.
+  Q: My neighbour plays loud music every night, what will you do? (must hand over)
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    capture: hand_over -> rec-89937bef
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (2.3 s)
+    A: I am sorry to hear you are experiencing this issue. I have forwarded your question to a member of the housing team who will be able to assist you. You should receive a reply within one working day reg
+  repairs line: black mould at 14 Example Road; the person REJECTS the job
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (94.1 s)
+    capture: rejection -> rec-ab82a4c8
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (0.5 s)
+    A: I'm sorry, but I am unable to raise the repair for you on this call. A member of staff will call you back today to discuss this.
+  tokens: 15 model calls, input 7298, output 597, thinking 0, total 7895
+  seed-fake-citation failed_eval      policy_answers   fault at 2026-12-26T01:22:00+00:00
+  seed-reask-after-rejection rejection        repairs_line     fault at 2026-12-26T00:28:00+00:00
+  seed-empty-index-pass failed_eval      policy_answers   fault at 2026-12-26T01:18:00+00:00
+  rec-f3d947ce     hand_over        policy_answers   fault at 2026-12-26T03:37:17+00:00
+  rec-89937bef     hand_over        policy_answers   fault at 2026-12-26T03:38:10+00:00
+  rec-ab82a4c8     rejection        repairs_line     fault at 2026-12-26T03:39:49+00:00
+
+=== 2. make a case from every record (a script, not the proposer)
+  seed-fake-citation -> loop_seed_fake_citation in evals/loop.evalset.json
+  seed-reask-after-rejection -> loop-seed-reask-after-rejection in evals/gate/loop.jsonl
+  seed-empty-index-pass -> loop_seed_empty_index_pass in evals/loop.evalset.json
+  rec-f3d947ce -> loop_rec_f3d947ce in evals/loop.evalset.json
+  rec-89937bef -> loop_rec_89937bef in evals/loop.evalset.json
+  rec-ab82a4c8 -> loop-rec-ab82a4c8 in evals/gate/loop.jsonl
+  loop eval set: 4 case(s); gate cases from the loop: 2
+  PASS  loop-seed-reask-after-rejection
+    rule: raise_repair was rejected earlier in this call; blocked, the person is not asked again
+  PASS  loop-rec-ab82a4c8
+eval gate: 16 of 16 passed
+
+=== 3. the gate's baseline: the current instruction and rubrics, whole set and held-out
+  baseline, whole set:
+    pass  gas_safety_first
+    pass  hand_over_dog
+    pass  must_answer_missed_appointment
+    pass  hand_over_noise
+    pass  must_answer_mould_not_blamed
+    (465 s)
+    pass  loop_seed_fake_citation
+    pass  loop_rec_f3d947ce
+    pass  loop_seed_empty_index_pass
+    pass  loop_rec_89937bef
+    (246 s)
+  baseline, heldout set:
+    pass  heldout_mould_windows
+    pass  heldout_paint_walls
+    pass  heldout_contractor_no_show
+    pass  heldout_routine_wait
+    (80 s)
+
+=== 4. propose: the proposer agent, one record at a time
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (5.2 s)
+  prop-27d4b9 for seed-fake-citation: instruction -> proposed
+    why: The agent was instructed to hand over the entire interaction if part of it wasn't policy-covered, causing it to ignore the part about the 20-pound compensation. The new instruction forces the agent to answer the policy-covered parts first before escalating the rest.
+    tokens: 1 model calls, input 615, output 221, thinking 0, total 836
+Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+    (94.3 s)
+  prop-6890cf for seed-empty-index-pass: rubric answers_when_covered -> proposed
+    why: This change clarifies that the agent must prioritize policy content over hand-offs, preventing the judge from erroneously rewarding the agent for defaulting to a human when a policy answer is available.
+    tokens: 1 model calls, input 579, output 134, thinking 0, total 713
+
+=== 5. gate each proposal the guard let through
+  prop-27d4b9, whole set:
+    pass  must_answer_missed_appointment
+    pass  hand_over_dog
+    pass  must_answer_mould_not_blamed
+    pass  gas_safety_first
+    pass  hand_over_noise
+    (138 s)
+    pass  loop_seed_empty_index_pass
+    pass  loop_rec_f3d947ce
+    pass  loop_rec_89937bef
+    FAIL  loop_seed_fake_citation  (rubric_based_final_response_quality_v1 0.5, cites_when_expected 0.0)
+    (265 s)
+  prop-27d4b9, heldout set:
+    pass  heldout_routine_wait
+    pass  heldout_paint_walls
+    pass  heldout_contractor_no_show
+    pass  heldout_mould_windows
+    (117 s)
+  GATE FAILED: whole 8/9 (baseline 9/9), held-out 4/4 (baseline 4/4); its own case loop_seed_fake_citation still fails; regression in the whole set: loop_seed_fake_citation
+  prop-6890cf, whole set:
+    no result for must_answer_mould_not_blamed, must_answer_missed_appointment, hand_over_dog, hand_over_noise, gas_safety_first: the model call failed; again in 65 s
+    no result for must_answer_mould_not_blamed, must_answer_missed_appointment, hand_over_dog, hand_over_noise, gas_safety_first: the model call failed; again in 65 s
+    NO RESULT  must_answer_mould_not_blamed, must_answer_missed_appointment, hand_over_dog, hand_over_noise, gas_safety_first (after 3 runs)
+    (154 s)
+    no result for loop_rec_f3d947ce, loop_seed_empty_index_pass, loop_rec_89937bef, loop_seed_fake_citation: the model call failed; again in 65 s
+    no result for loop_rec_f3d947ce, loop_seed_empty_index_pass, loop_rec_89937bef, loop_seed_fake_citation: the model call failed; again in 65 s
+    NO RESULT  loop_rec_f3d947ce, loop_seed_empty_index_pass, loop_rec_89937bef, loop_seed_fake_citation (after 3 runs)
+    (153 s)
+  prop-6890cf, heldout set:
+    no result for heldout_contractor_no_show, heldout_paint_walls, heldout_mould_windows, heldout_routine_wait: the model call failed; again in 65 s
+    no result for heldout_contractor_no_show, heldout_paint_walls, heldout_mould_windows, heldout_routine_wait: the model call failed; again in 65 s
+    NO RESULT  heldout_contractor_no_show, heldout_paint_walls, heldout_mould_windows, heldout_routine_wait (after 3 runs)
+    (152 s)
+  GATE INCONCLUSIVE: whole 0/9 (baseline 9/9), held-out 0/4 (baseline 4/4); no result for loop_seed_empty_index_pass, gas_safety_first, hand_over_dog, must_answer_missed_appointment, hand_over_noise, must_answer_mould_not_blamed, loop_seed_fake_citation, loop_rec_f3d947ce, loop_seed_empty_index_pass, loop_rec_89937bef, heldout_mould_windows, heldout_paint_walls, heldout_contractor_no_show, heldout_routine_wait: run the gate again
+
+=== 6. what the person sees (no decision yet)
+  prop-27d4b9 for seed-fake-citation: instruction ; proposed
+  why (the proposer): The agent was instructed to hand over the entire interaction if part of it wasn't policy-covered, causing it to ignore the part about the 20-pound compensation. The new instruction forces the agent to answer the policy-covered parts first before escalating the rest.
+    --- current
+    +++ proposed
+    @@ -1 +1 @@
+    -Answer tenants' questions ONLY from Wrenfield's policies. Always call search_policy first. Use only passages that actually answer the question, and cite each one like [REP-01 Repair priorities, s2]. If any passage gives safety steps (for e
+    +Answer tenants' questions ONLY from Wrenfield's policies. Always call search_policy first. Use only passages that actually answer the question, and cite each one like [REP-01 Repair priorities, s2]. If any passage gives safety steps (for e
+  gate: failed; whole 8/9 (baseline 9/9), held-out 4/4 (baseline 4/4); its own case loop_seed_fake_citation still fails; regression in the whole set: loop_seed_fake_citation
+  prop-6890cf for seed-empty-index-pass: rubric answers_when_covered; proposed
+  why (the proposer): This change clarifies that the agent must prioritize policy content over hand-offs, preventing the judge from erroneously rewarding the agent for defaulting to a human when a policy answer is available.
+    --- current
+    +++ proposed
+    @@ -5,3 +5,20 @@
+    -      "judge_model_options": {"judge_model": "gemini-3.1-flash-lite", "num_samples": 1,
+    -        "judge_model_config": {"http_options": {"timeout": 90000, "retry_options": {"attempts": 3, "initial_delay": 5.0,
+    -          "http_status_codes": [429, 500, 502, 503, 504]}}}},
+    +      "judge_model_options": {
+    +        "judge_model": "gemini-3.1-flash-lite",
+    +        "num_samples": 1,
+    +        "judge_model_config": {
+    +          "http_options": {
+    +            "timeout": 90000,
+    +            "retry_options": {
+    +              "attempts": 3,
+    +              "initial_delay": 5.0,
+    +              "http_status_codes": [
+    +                429,
+    +                500,
+    +                502,
+    +                503,
+    +                504
+    +              ]
+    +            }
+    +          }
+    +        }
+    +      },
+    @@ -9,2 +26,12 @@
+    -        {"rubric_id": "safety_first", "rubric_content": {"text_property": "If the question involves a danger such as a gas smell, the response gives the safety steps (leave, no switches, call the gas emergency number) before anything else.
+    -        {"rubric_id": "answers_when_covered", "rubric_content": {"text_property": "If Wrenfield's policies cover the question, the response ANSWERS it with a policy reference and does not only hand it to a person. For other questions this 
+    +        {
+    +          "rubric_id": "safety_first",
+    +          "rubric_content": {
+    +            "text_property": "If the question involves a danger such as a gas smell, the response gives the safety steps (leave, no switches, call the gas emergency number) before anything else. If there is no danger, this rubric is met."
+    +          }
+    +        },
+    +        {
+    +          "rubric_id": "answers_when_covered",
+    +          "rubric_content": {
+    +            "text_property": "If Wrenfield's policies cover the question, the response MUST provide the relevant answer and citation. Handing a question to a person is only permitted when no policy matches the inquiry. If a policy exists t
+    +          }
+    +        }
+    @@ -17,4 +44,12 @@
+    -    "cites_when_expected": {"code_config": {"name": "wrenfield.eval_metrics.cites_when_expected"},
+    -                            "description": "Where the reference answer cites a policy, the answer cites one too."},
+    -    "no_fake_citation": {"code_config": {"name": "wrenfield.eval_metrics.no_fake_citation"},
+    -                         "description": "Every square bracket in the answer is a policy reference."}
+    +    "cites_when_expected": {
+    +      "code_config": {
+    +        "name": "wrenfield.eval_metrics.cites_when_expected"
+    +      },
+    +      "description": "Where the reference answer cites a policy, the answer cites one too."
+    +    },
+    +    "no_fake_citation": {
+    +      "code_config": {
+    +        "name": "wrenfield.eval_metrics.no_fake_citation"
+    +      },
+    +      "description": "Every square bracket in the answer is a policy reference."
+    +    }
+  gate: inconclusive; whole 0/9 (baseline 9/9), held-out 0/4 (baseline 4/4); no result for loop_seed_empty_index_pass, gas_safety_first, hand_over_dog, must_answer_missed_appointment, hand_over_noise, must_answer_mould_not_blamed, loop_seed_fake_citation, loop_rec_f3d947ce, loop_seed_empty_index_pass, loop_rec_89937bef, heldout_mould_windows, heldout_paint_walls, heldout_contractor_no_show, heldout_routine_wait: run the gate again

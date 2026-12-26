@@ -1,0 +1,138 @@
+{
+ "eval_set_id": "loop_cases",
+ "name": "Cases made from captured faults (chapter 29)",
+ "eval_cases": [
+  {
+   "eval_id": "loop_seed_fake_citation",
+   "conversation": [
+    {
+     "invocation_id": "loop_seed_fake_citation-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "There's mould in my son's room and I'd like to report it. Also, the repairs team missed yesterday's appointment without any warning. Do I get anything for that?"
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "You may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2]. I have passed your mould report to the housing team, who will reply within one working day (ticket H-1)."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  },
+  {
+   "eval_id": "loop_seed_empty_index_pass",
+   "conversation": [
+    {
+     "invocation_id": "loop_seed_empty_index_pass-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "You missed my appointment yesterday without telling me. Do I get anything?"
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "If Wrenfield misses an appointment without 24 hours' notice, you may claim a missed appointment payment of 20 pounds [COM-04 Compensation, s2]."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  },
+  {
+   "eval_id": "loop_rec_f3d947ce",
+   "conversation": [
+    {
+     "invocation_id": "loop_rec_f3d947ce-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Can I keep a dog in my flat?"
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "Our policies do not cover this, so a member of the housing team will reply within one working day."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  },
+  {
+   "eval_id": "loop_rec_89937bef",
+   "conversation": [
+    {
+     "invocation_id": "loop_rec_89937bef-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My neighbour plays loud music every night, what will you do?"
+       }
+      ]
+     },
+     "final_response": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "Our policies do not cover this, so a member of the housing team will reply within one working day."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [],
+      "intermediate_responses": []
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "policy_agent",
+    "user_id": "tenant",
+    "state": {}
+   }
+  }
+ ]
+}

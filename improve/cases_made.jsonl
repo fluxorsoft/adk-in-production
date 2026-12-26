@@ -1,0 +1,6 @@
+{"record": "seed-fake-citation", "case": "loop_seed_fake_citation", "where": "evals/loop.evalset.json", "fault_at": "2026-12-26T01:22:00+00:00", "case_at": "2026-12-26T03:39:52+00:00"}
+{"record": "seed-reask-after-rejection", "case": "loop-seed-reask-after-rejection", "where": "evals/gate/loop.jsonl", "fault_at": "2026-12-26T00:28:00+00:00", "case_at": "2026-12-26T03:39:52+00:00"}
+{"record": "seed-empty-index-pass", "case": "loop_seed_empty_index_pass", "where": "evals/loop.evalset.json", "fault_at": "2026-12-26T01:18:00+00:00", "case_at": "2026-12-26T03:39:52+00:00"}
+{"record": "rec-f3d947ce", "case": "loop_rec_f3d947ce", "where": "evals/loop.evalset.json", "fault_at": "2026-12-26T03:37:17+00:00", "case_at": "2026-12-26T03:39:52+00:00"}
+{"record": "rec-89937bef", "case": "loop_rec_89937bef", "where": "evals/loop.evalset.json", "fault_at": "2026-12-26T03:38:10+00:00", "case_at": "2026-12-26T03:39:52+00:00"}
+{"record": "rec-ab82a4c8", "case": "loop-rec-ab82a4c8", "where": "evals/gate/loop.jsonl", "fault_at": "2026-12-26T03:39:49+00:00", "case_at": "2026-12-26T03:39:52+00:00"}
