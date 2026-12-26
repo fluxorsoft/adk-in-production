@@ -113,7 +113,36 @@ Every lab runs from the repo root and prints what it does; compare with the reco
 bash labs/ch05/run.sh 2>&1 | tee labs/ch05/my-run.txt
 ```
 
-LABS_TABLE
+### The labs
+
+Times are from the recorded runs on an e2-standard-8 VM. "Calls" is model calls; on the free tier every lab costs
+nothing, and at paid list prices the whole set costs about 4 US cents (chapter 22). Pace yourself: about 20 model
+calls a minute per model on the free tier.
+
+| Lab | What it shows | Needs | Time | Calls |
+|---|---|---|---|---|
+| ch03 | A minimal agent and every event it emits | key | 5 s | 2 |
+| ch04 | Preflight, `up`, memory use of the stack, which models your key sees, a free-tier 429 | stack, key | 4 min (first `up`) | 4 |
+| ch05 | First agent with `adk run` and `adk web`, LiteLLM, Ollama tool calls, the fallback chain (429 moves on, 404 does not) | stack, key | 2 min | 12 |
+| ch06 | Confirmations: approve, reject, the re-ask after a rejection and its fix, honest wording | key | 1 min | 19 |
+| ch07 | Sessions and state in PostgreSQL, `app:` `user:` `temp:` scopes, a pause that survives a restart | postgres, key | 30 s | 3 |
+| ch08 | The six callback points in order; a guard plugin preview | key | 20 s | 6 |
+| ch09 | Memory: SQLite keyword memory (empty query, invented memory) and a pgvector memory that stores facts only, per tenant | postgres, key | 1 min | 14 |
+| ch10 | Graph workflow basics: function nodes, routes, an agent node | key | 10 s | 3 |
+| ch11 | The triage graph with legal deadlines (Awaab's Law) in state | key | 15 s | 3 |
+| ch12 | Human in the loop: approve, reject, time-out with the sweeper, each from a new process; the camelCase inbox bug | postgres, key | 1.5 min | 4 |
+| ch13 | Dynamic workflows: fan-out, retries, time-outs, rerun on resume, cancel and resume | none | 20 s | 0 |
+| ch14 | Live voice with recorded audio: reply times and who the caller is told they are talking to | key (Live model) | 3 min | Live |
+| ch15 | Answers with citations from pgvector: 3 must answer, 2 must hand over; the one-vector embedding trap | postgres, key | 30 s | 12 |
+| ch16 | Research with parallel researchers; the surveyor reviews before anything is used | key | 15 s | 4 |
+| ch17 | Signing off as yourself with Keycloak: roles in the token, refusals, declined consent | keycloak, key | 30 s | 0 |
+| ch18 | An audit record per decision, built from session events | postgres, key (runs after ch07 and ch12) | 10 s | 3 |
+| ch19 | Guardrails: a red-team table with and without the guard plugin, and the review queue | key | 3 min | 32 |
+| ch20 | Evals: rubrics, must-answer cases, simulated tenants, a rubric change a person approves | postgres, key (after ch15) | 7 min | judge + agent |
+| ch21 | One trace per call in Jaeger; the paused job's two traces; the person as a span | postgres, jaeger, key | 20 s | 2 |
+| ch22 | Tokens per lab from the recorded outputs, the 429s met, a day of calls at list prices | nothing | 1 s | 0 |
+
+"key" is a Gemini API key on the free tier (Step 3). "stack" is the Compose stack from Step 5.
 
 ## Tests
 

@@ -33,5 +33,6 @@ def test_no_keys_and_no_dashes_in_tracked_files():
             continue
         body = f.read_text(encoding="utf-8", errors="ignore")
         assert not key.search(body), f"API key in {f}"
-        if f.name not in ("LICENSE",):
+        # Recorded outputs keep the model's own words unaltered, dashes included; everything we write has none.
+        if f.name not in ("LICENSE",) and not f.name.endswith(".out.txt"):
             assert "\u2014" not in body and "\u2013" not in body, f"em or en dash in {f}"
