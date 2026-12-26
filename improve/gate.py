@@ -33,29 +33,57 @@ SETS = {"whole": ["evals/hitl.evalset.json", "evals/loop.evalset.json"], "heldou
 ADK = str(Path(sys.executable).parent / "adk")
 
 
-def run_set(evalset: str, config: str, env: dict) -> dict[str, bool]:
+RETRIES, PAUSE = 2, 65   # a case with no result (a free-tier 429 burst or a stalled call) is run again after a pause
+
+
+def _adk_eval(evalset: str, config: str, env: dict) -> list[dict]:
     before = set(glob.glob(str(ROOT / "evals/policy_agent/.adk/eval_history/*.json")))
-    t = time.time()
     subprocess.run([ADK, "eval", "evals/policy_agent", evalset, "--config_file_path", config, "--log_level", "error"],
-                   cwd=ROOT, env=env, capture_output=True, text=True, timeout=900)
+                   cwd=ROOT, env=env, capture_output=True, text=True, timeout=1800)
     new = sorted(set(glob.glob(str(ROOT / "evals/policy_agent/.adk/eval_history/*.json"))) - before,
                  key=os.path.getmtime)
     if not new:
         raise RuntimeError(f"adk eval wrote no result for {evalset}")
     d = json.loads(Path(new[-1]).read_text(encoding="utf-8"))
     d = json.loads(d) if isinstance(d, str) else d
-    out = {}
-    for c in d["eval_case_results"]:
-        out[c["eval_id"]] = c["final_eval_status"] in (1, "PASSED")
-        bad = [f"{m['metric_name']} {m.get('score')}" for m in c["overall_eval_metric_results"]
-               if m.get("eval_status") in (2, "FAILED")]
-        detail = f"  ({', '.join(bad)})" if bad else ""
-        print(f"    {'pass' if out[c['eval_id']] else 'FAIL'}  {c['eval_id']}{detail}")
+    return d["eval_case_results"]
+
+
+def run_set(evalset: str, config: str, env: dict) -> dict[str, bool | None]:
+    """pass -> True, fail -> False, no result (the agent's or the judge's model call failed) -> None.
+
+    A case with no result is not a failure of the candidate: it is run again after a pause, and if it still has no
+    result the gate is inconclusive, never passed (build log, chapter 29: a 429 burst on the free tier failed five
+    cases in 9 s and looked like five regressions).
+    """
+    t = time.time()
+    out: dict[str, bool | None] = {}
+    todo = evalset
+    for attempt in range(RETRIES + 1):
+        for c in _adk_eval(todo, config, env):
+            metrics = c["overall_eval_metric_results"]
+            if not metrics:
+                out[c["eval_id"]] = None
+                continue
+            out[c["eval_id"]] = c["final_eval_status"] in (1, "PASSED")
+            bad = [f"{m['metric_name']} {m.get('score')}" for m in metrics if m.get("eval_status") in (2, "FAILED")]
+            detail = f"  ({', '.join(bad)})" if bad else ""
+            again = f"  [run {attempt + 1}]" if attempt else ""
+            print(f"    {'pass' if out[c['eval_id']] else 'FAIL'}  {c['eval_id']}{detail}{again}")
+        missing = [k for k, v in out.items() if v is None]
+        if not missing:
+            break
+        if attempt < RETRIES:
+            print(f"    no result for {', '.join(missing)}: the model call failed; again in {PAUSE} s")
+            time.sleep(PAUSE)
+            todo = f"{evalset}:{','.join(missing)}"
+        else:
+            print(f"    NO RESULT  {', '.join(missing)} (after {RETRIES + 1} runs)")
     print(f"    ({time.time() - t:.0f} s)")
     return out
 
 
-def run_all(label: str, env: dict, config: str) -> dict[str, dict[str, bool]]:
+def run_all(label: str, env: dict, config: str) -> dict[str, dict[str, bool | None]]:
     res = {}
     for name, sets in SETS.items():
         print(f"  {label}, {name} set:")
@@ -87,19 +115,26 @@ def main() -> None:
     base = json.loads((RESULTS / "baseline.json").read_text(encoding="utf-8"))
     res = run_all(target, env, config)
     own = "loop_" + prop["record"].replace("-", "_")
-    reasons = []
-    if not res["whole"].get(own, False):
+    reasons, unknown = [], []
+    if res["whole"].get(own) is None:
+        unknown.append(own)
+    elif not res["whole"][own]:
         reasons.append(f"its own case {own} still fails")
     for name in SETS:
         for case, ok in base[name].items():
-            if ok and not res[name].get(case, False):
+            if ok and res[name].get(case) is None:
+                unknown.append(case)
+            elif ok and not res[name][case]:
                 reasons.append(f"regression in the {name} set: {case}")
-    verdict = "passed" if not reasons else "failed"
+    if unknown and not reasons:
+        reasons.append(f"no result for {', '.join(unknown)}: run the gate again")
+    verdict = "failed" if any(not r.startswith("no result") for r in reasons) else (
+        "inconclusive" if reasons else "passed")
     entry = {"proposal": target, "gated_at": now(), "verdict": verdict, "reasons": reasons,
-             "whole": f"{sum(res['whole'].values())}/{len(res['whole'])} (baseline "
-                      f"{sum(base['whole'].values())}/{len(base['whole'])})",
-             "heldout": f"{sum(res['heldout'].values())}/{len(res['heldout'])} (baseline "
-                        f"{sum(base['heldout'].values())}/{len(base['heldout'])})"}
+             "whole": f"{sum(v is True for v in res['whole'].values())}/{len(res['whole'])} (baseline "
+                      f"{sum(v is True for v in base['whole'].values())}/{len(base['whole'])})",
+             "heldout": f"{sum(v is True for v in res['heldout'].values())}/{len(res['heldout'])} (baseline "
+                        f"{sum(v is True for v in base['heldout'].values())}/{len(base['heldout'])})"}
     with GATES.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
     print(f"  GATE {verdict.upper()}: whole {entry['whole']}, held-out {entry['heldout']}"
