@@ -40,7 +40,7 @@
   tokens: 2 model calls, input 967, output 75, thinking 0, total 1042
 
 === 4. restart: the Postgres container too, to show nothing lived in memory
-
+ Container wrenfield-postgres-1  Restarting
  Container wrenfield-postgres-1  Started
 postgres restarted; the pause is a row of events:
 6 events in session adff198b...
