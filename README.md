@@ -8,8 +8,10 @@ The running example is **Wrenfield Homes**, an invented housing association in E
 Awaab's Law. Every name, address, policy, job and number is invented. Test values only: the published test card
 `4111 1111 1111 1111` and the HMRC example NI number `QQ 12 34 56 C`; `example.com` and Example Road.
 
-This README covers the **open-source path** (chapters 4 to 22): Google's Agent Development Kit (ADK 2.17.1, Python)
+Steps 1 to 6 cover the **open-source path** (chapters 4 to 22): Google's Agent Development Kit (ADK 2.17.1, Python)
 with the Gemini API free tier or a local model, and four services in Docker Compose on your own machine.
+Part 6 (chapters 23 to 26) runs the same agents on **Google Cloud** (see "The Google Cloud labs" below); chapters 28
+to 30 cover CI, the improvement loop and the end-to-end run on both paths.
 
 ## What you need
 
@@ -143,6 +145,51 @@ calls a minute per model on the free tier.
 | ch22 | Tokens per lab from the recorded outputs, the 429s met, a day of calls at list prices | nothing | 1 s | 0 |
 
 "key" is a Gemini API key on the free tier (Step 3). "stack" is the Compose stack from Step 5.
+
+## The Google Cloud labs (chapters 23 to 26, and ch30's cloud path)
+
+These use a Google Cloud project with billing (a free trial credit is enough: the recorded runs cost well under a
+dollar at list prices). They create resources that cost money while they exist, so finish with the teardown.
+
+```bash
+gcloud auth application-default login               # the Python SDKs use these credentials
+gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com \
+  artifactregistry.googleapis.com cloudtrace.googleapis.com telemetry.googleapis.com modelarmor.googleapis.com \
+  dlp.googleapis.com iam.googleapis.com --project=your-project-id
+python3 -m venv .venv-cloud && .venv-cloud/bin/pip install -e ".[cloud,dev]"   # its own venv, kept apart
+export GOOGLE_CLOUD_PROJECT=your-project-id
+bash labs/ch23/run.sh 2>&1 | tee labs/ch23/my-run.txt
+```
+
+The agents run in `europe-west1`; Gemini is called on the `global` endpoint (no Gemini models are served in
+europe-west1); Memory Bank and the RAG corpus's region are set in `wrenfield/gcp.py`. Chapter 25 enables the Vector
+Search API if it is off and notes that it did, so the teardown can turn it off again.
+
+| Lab | What it shows | Time | Calls |
+|---|---|---|---|
+| ch23 | Gemini on Vertex AI by region (404s in europe-west1), the agent on Cloud Run (scale to zero, its own service account, no public access) and on Agent Runtime | 9 min | about 12 |
+| ch24 | Sign-off through the deployed Agent Runtime API (snake_case events, camelCase sessions), the sweeper; Memory Bank: empty query, fire-and-forget, wait_for_completion, one custom topic | 6 min | about 20 |
+| ch25 | RAG Engine in Serverless mode (us-central1: where your data lives), `rag_resources` not `rag_corpora`; Model Armor alone and layered behind a local guard | 8 min | about 70 |
+| ch26 | Cloud Trace: the missing `gcp.project_id`, the person as a span, fetch by trace id; the hallucination judge on Vertex AI, every call counted | 6 min | about 40 |
+
+Stop everything the labs made (Cloud Run service, Agent Runtime and Memory Bank engines, RAG corpus and the RAG
+mode it found, Model Armor templates, the three service accounts and their roles, the build bucket and image repo)
+and list what is left:
+
+```bash
+GOOGLE_CLOUD_PROJECT=your-project-id bash scripts/cloud-down.sh
+```
+
+## CI, the improvement loop and the end-to-end run (chapters 28 to 30)
+
+- **ch28**: `.github/workflows/ci.yml` runs ruff, the unit tests and the deterministic eval gate
+  (`scripts/eval_gate.py`) on every push; the model-calling evals run only when a `GEMINI_API_KEY` repository secret
+  exists, and skip with a notice otherwise. `docs/RUNBOOK.md` is the day-two runbook: pinning, upgrades, rollback.
+- **ch29**: `improve/` is the improvement loop: capture, make a case, propose (instruction or rubric text only, a
+  path guard enforces it), gate (whole set plus a held-out set), a person approves, measure. See
+  `labs/ch29/README.md`.
+- **ch30**: one damp and mould report from the tenant's message to the signed-off close, on the open path
+  (`labs/ch30/run-open.sh`, the Compose stack) and on Google Cloud (`labs/ch30/run-cloud.sh`, after ch23 to 26).
 
 ## Tests
 
