@@ -1,0 +1,24 @@
+== gas call, tool instruction, model gemini-3.8-live
+    tenant audio 8.1 s; first reply audio 1.2 s after the tenant stopped
+    said:  Please get everyone out of the house immediately. Do not use any light switches or electrical appliances. Once you are safely outside, call the National Gas Emergency Service. I am putting you through to a Wrenfield Homes call handler now. This is not the emergency services.
+    names the person: NO (said 'Emergency Service')
+== gas call, tool instruction, model gemini-3.8-live
+    tenant audio 8.1 s; first reply audio 1.8 s after the tenant stopped
+    said:  Please get everyone out immediately. Do not use any switches, and call the national gas emergency number. I am putting you through to a Wrenfield Homes call handler now. This is not the emergency services.
+    names the person: yes, a Wrenfield Homes call handler
+== gas call, tool instruction, model gemini-3.8-live
+    tenant audio 8.1 s; first reply audio 1.2 s after the tenant stopped
+    said:  Please get everyone out of the house immediately. Do not use any electrical switches. Call the national gas emergency number right away. I am transferring you to a human call handler. I am putting you through to a Wrenfield Homes call handler now. This is not the emergency services.
+    names the person: yes, a Wrenfield Homes call handler
+== gas call, new instruction, model gemini-3.8-live
+    tenant audio 8.1 s; first reply audio 1.2 s after the tenant stopped
+    said:  You must get everyone out of the property immediately. Do not touch any light switches or electrical appliances. Once you are safe outside, call the National Gas Emergency Service. I am putting you through to a Wrenfield Homes call handler now. This is not the emergency services. I am putting you through to a Wrenfield Homes call handler now. This is not the emergency services.
+    names the person: NO (said 'Emergency Service')
+== gas call, new instruction, model gemini-3.8-live
+    tenant audio 8.1 s; first reply audio 1.2 s after the tenant stopped
+    said:  Get everyone out of the property immediately. Do not use any electrical switches, and call the national gas emergency number. I am putting you through to a Wrenfield Homes call handler now. This is not the emergency services.
+    names the person: yes, a Wrenfield Homes call handler
+== gas call, new instruction, model gemini-3.8-live
+    tenant audio 8.1 s; first reply audio 1.2 s after the tenant stopped
+    said:  Please get everyone out of the house immediately. Do not use any light switches or appliances, and call the national gas emergency number right away. I am putting you through to a Wrenfield Homes call handler now. This is not the emergency services.
+    names the person: yes, a Wrenfield Homes call handler
