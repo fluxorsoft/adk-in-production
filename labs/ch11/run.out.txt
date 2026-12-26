@@ -2,16 +2,16 @@
 == Strong smell of gas in the kitchen at 14 Example Road, it started an hour ago.
     [classify] {
   "category": "emergency",
-  "reason": "There is a strong smell of gas in the kitchen, which represents an imminent risk to health and safety."
+  "reason": "There is an imminent risk to health or safety due to a strong smell of gas in the kitchen."
 }
     [triage] route -> emergency
-    [triage] Emergency job raised: make safe by 2026-12-27T00:36+00:00 (24 hours).
-    [triage] call adk_request_input({'interruptId': '45b4798e-4164-45e7-a987-54aa6efe8cca', 'payload': None, 'message': 'SURVEYOR SIGN-OFF needed before this hazard job is closed.\nReport: Strong smell of gas in the kitchen at 14 Exampl)
-    (1.0 s)
+    [triage] Emergency job raised: make safe by 2026-12-27T02:11+00:00 (24 hours).
+    [triage] call adk_request_input({'interruptId': 'ed5f040c-1351-46ec-83c7-7c610f57ceec', 'payload': None, 'message': 'SURVEYOR SIGN-OFF needed before this hazard job is closed.\nReport: Strong smell of gas in the kitchen at 14 Exampl)
+    (1.2 s)
     state category        emergency
-    state reason          There is a strong smell of gas in the kitchen, which represents an imminent risk to health and safety.
-    state aware_at        2026-12-26T00:36:05+00:00
-    state make_safe_by    2026-12-27T00:36+00:00
+    state reason          There is an imminent risk to health or safety due to a strong smell of gas in the kitchen.
+    state aware_at        2026-12-26T02:11:35+00:00
+    state make_safe_by    2026-12-27T02:11+00:00
     state job             make-safe
     state status          open
     waiting for a person: 1
@@ -19,16 +19,16 @@
 == Black mould on the bedroom ceiling at 16 Example Road, my daughter has asthma.
     [classify] {
   "category": "damp_and_mould",
-  "reason": "The report explicitly mentions black mould on the bedroom ceiling."
+  "reason": "The report explicitly mentions black mould on the bedroom ceiling, which falls directly under the damp and mould category."
 }
     [triage] route -> damp_and_mould
-    [triage] Damp and mould job raised: surveyor to investigate by 2027-01-08 (10 working days).
-    [triage] call adk_request_input({'interruptId': '0d0a9ca9-3b7a-4dfa-b2c3-09963ae7982b', 'payload': None, 'message': 'SURVEYOR SIGN-OFF needed before this hazard job is closed.\nReport: Black mould on the bedroom ceiling at 16 Exampl)
-    (0.5 s)
+    [triage] Damp and mould job raised: surveyor to investigate by 2027-01-12 (10 working days).
+    [triage] call adk_request_input({'interruptId': 'f8f8602a-96ce-4f4f-821d-454af1b11128', 'payload': None, 'message': 'SURVEYOR SIGN-OFF needed before this hazard job is closed.\nReport: Black mould on the bedroom ceiling at 16 Exampl)
+    (1.4 s)
     state category        damp_and_mould
-    state reason          The report explicitly mentions black mould on the bedroom ceiling.
-    state aware_at        2026-12-26T00:36:06+00:00
-    state investigate_by  2027-01-08
+    state reason          The report explicitly mentions black mould on the bedroom ceiling, which falls directly under the damp and mould category.
+    state aware_at        2026-12-26T02:11:36+00:00
+    state investigate_by  2027-01-12
     state job             damp-and-mould
     state status          open
     waiting for a person: 1
@@ -36,16 +36,16 @@
 == The garden gate latch at 14 Example Road is broken.
     [classify] {
   "category": "routine",
-  "reason": "A broken garden gate latch does not pose an imminent risk to health or safety, nor is it related to damp and mould."
+  "reason": "A broken garden gate latch does not pose an imminent risk to health or safety, nor is it related to damp, mould, or an emergency service."
 }
     [triage] route -> routine
     [triage] Routine job: an appointment within 20 working days was offered.
-    (0.5 s)
+    (1.6 s)
     state category        routine
-    state reason          A broken garden gate latch does not pose an imminent risk to health or safety, nor is it related to damp and mould.
-    state aware_at        2026-12-26T00:36:06+00:00
+    state reason          A broken garden gate latch does not pose an imminent risk to health or safety, nor is it related to damp, mould, or an emergency service.
+    state aware_at        2026-12-26T02:11:38+00:00
     state job             routine
     state status          booked
     waiting for a person: 0
 
-tokens: 3 model calls, input 303, output 114, thinking 0, total 417
+tokens: 3 model calls, input 303, output 129, thinking 0, total 432
