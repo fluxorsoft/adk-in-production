@@ -1,0 +1,38 @@
+== 1. triage (chapter 12)
+    00:37:54  agent:triage@1/intake@1      status -> open
+    00:37:54  agent:triage@1/route@1       route -> emergency
+    00:37:54  agent:triage@1/surveyor_signoff@1 paused for a person (adk_request_input)
+    00:37:57  agent:triage@1/intake@1      status -> open
+    00:37:58  agent:triage@1/route@1       route -> damp_and_mould
+    00:37:58  agent:triage@1/surveyor_signoff@1 paused for a person (adk_request_input)
+    00:38:00  agent:triage@1/intake@1      status -> open
+    00:38:01  agent:triage@1/route@1       route -> routine
+    00:38:01  agent:triage@1/book_slot@1   status -> booked
+    00:38:03  agent:triage@1/intake@1      status -> open
+    00:38:04  agent:triage@1/route@1       route -> emergency
+    00:38:04  agent:triage@1/surveyor_signoff@1 paused for a person (adk_request_input)
+    00:38:12  person:surveyor-07           answered: approve
+    00:38:12  agent:triage@1/signoff_decision@1 route -> approve
+    00:38:12  agent:triage@1/close_job@1   status -> closed
+    00:38:14  person:surveyor-07           answered: reject
+    00:38:14  agent:triage@1/signoff_decision@1 route -> reject
+    00:38:14  agent:triage@1/reopen_job@1  status -> reopened
+    00:38:42  person:sweeper               answered: timeout
+    00:38:42  agent:triage@1/signoff_decision@1 route -> timeout
+    00:38:42  agent:triage@1/escalate@1    status -> open, escalated to duty manager
+
+== 2. repairs line (chapter 7)
+    00:30:22  agent:repairs_line@1         called raise_repair
+    00:30:22  agent:repairs_line@1         paused for a person (adk_request_confirmation)
+    00:30:29  person:unknown               answered: approved
+
+== 3. a confirmation that says who answered
+    (5.4 s)
+    (0.5 s)
+    01:00:33  agent:repairs_line@1         called raise_repair
+    01:00:33  agent:repairs_line@1         paused for a person (adk_request_confirmation)
+    01:00:33  person:call-handler-3        answered: approved
+
+  27 records; person not named in 1
+  written to out/audit.jsonl; one record: {"when": "2026-12-26T01:00:33+00:00", "session": "bc1a01de-d45f-417b-8a35-e8fe394f415f", "invocation": "e-37bdc5fc-584c-42f9-8e4e-02d36c35ea0f", "who": "person:call-handler-3", "what": "answered: approved", "interrupt": "adk-862cf24e-0417-4154-8613-e5e79cc698f1"}
+  tokens: 3 model calls, input 1563, output 101, thinking 0, total 1664

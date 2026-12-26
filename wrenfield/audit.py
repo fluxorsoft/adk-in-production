@@ -33,8 +33,10 @@ def records(session: Any) -> list[dict]:
                             "interrupt": fc.id})
             if fr and ev.author == "user":
                 r = fr.response or {}
-                out.append({**base, "who": f"person:{r.get('by', 'unknown')}",
-                            "what": f"answered: {r.get('result', r)}", "interrupt": fr.id})
+                by = r.get("by") or (r.get("payload") or {}).get("by") or "unknown"   # payload: ToolConfirmation
+                what = r.get("result") if "result" in r else (
+                    ("approved" if r["confirmed"] else "rejected") if "confirmed" in r else r)
+                out.append({**base, "who": f"person:{by}", "what": f"answered: {what}", "interrupt": fr.id})
         delta = (ev.actions.state_delta if ev.actions else None) or {}
         if "status" in delta:
             out.append({**base, "who": f"agent:{actor}", "what": f"status -> {delta['status']}"})
