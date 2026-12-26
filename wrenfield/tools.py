@@ -12,7 +12,12 @@ TENANCIES = {
 
 
 def look_up_tenancy(postcode: str, house_number: str) -> dict:
-    """Finds the tenancy at an address. Returns the tenancy id and the block the home is in."""
+    """Finds the tenancy at an address. Returns the tenancy id and the block the home is in.
+
+    Args:
+        postcode: the postcode only, for example "AB1 2CD".
+        house_number: the house number only, digits, for example "14" (not the street name).
+    """
     t = TENANCIES.get((postcode.upper().strip(), str(house_number).strip()))
     if not t:
         return {"error": "No tenancy found at that address. Ask the caller to check the postcode and number."}

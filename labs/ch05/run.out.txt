@@ -1,0 +1,68 @@
+
+=== 1. adk run: one message to the repairs line (folder labs/ch05/repairs_line, model chain from settings)
+/home/lab/adk-in-production/.venv/lib/python3.12/site-packages/google/adk/features/_feature_decorator.py:73: UserWarning: [EXPERIMENTAL] feature FALLBACK_MODEL is enabled.
+  check()
+Session ID: 84b94145-4e74-425b-8902-ddcfa5c286bc
+[repairs_line]: I have raised an emergency repair for the water pouring through your kitchen ceiling light. Your job reference is **R-1000**. Because this is an emergency involving water and electrical fittings, please try to stay clear of the light switch and turn off your electricity at the fuse box if it is safe to do so. Our emergency team has been notified.
+adk run took 3 s
+
+=== 2. adk web: the same agent behind the development server (the browser page uses this API)
+adk web answering after 2 s; apps: ["repairs_line"]
+session 94627ebb...
+    repairs_line call look_up_tenancy {'house_number': '16', 'postcode': 'AB1 2CD'}
+    repairs_line result {'tenancy_id': 'T-10443', 'block': 'C', 'flat': 'C6', 'address': '16 Example Road, AB1 2CD'}
+    repairs_line call raise_repair {'priority': 'routine', 'tenancy_id': 'T-10443', 'problem': 'Kitchen tap drips all the time'}
+    repairs_line result {'job': 'R-1000', 'priority': 'routine', 'status': 'open'}
+    repairs_line says: I have raised a routine repair for the dripping kitchen tap at 16 Example Road. Your repair job reference is R-1000.
+POST /run answered in 2 s (the JSON keys are camelCase: functionCall, functionResponse)
+adk web stopped
+
+=== 3. any model, a local model, and the fallback chain
+
+== a) LiteLLM -> gemini/gemini-3.1-flash-lite
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Road, AB1 2CD'}
+    [repairs_line] This is tenancy T-10442 located in block C. I am sorry to hear your boiler has stopped; could you please tell me if you have any hot water or if the heating is completely off?
+    (1.7 s)
+
+== b1) Ollama qwen2.5:3b on the CPU, no key, one-line docstring
+    [repairs_line] call look_up_tenancy_terse({'house_number': 'Example Road', 'postcode': 'AB1 2CD'})
+    [repairs_line] result look_up_tenancy_terse: {'error': 'No tenancy found at that address. Ask the caller to check the postcode and number.'}
+    [repairs_line] There was an issue looking up the tenancy. Could you please verify the postcode and house number? It seems there might be a mismatch or the address is not registered.
+    (7.7 s)
+
+== b2) the same, with the arguments described in the docstring
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Road, AB1 2CD'}
+    [repairs_line] The tenancy is T-10442 in block C, flat C5.
+    (7.2 s)
+/home/lab/adk-in-production/.venv/lib/python3.12/site-packages/google/adk/features/_feature_decorator.py:73: UserWarning: [EXPERIMENTAL] feature FALLBACK_MODEL is enabled.
+  check()
+
+== b3) the same through FallbackModel: Ollama first, nothing fails, so the chain never moves on
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Road, AB1 2CD'}
+    [repairs_line] The boiler issue is for tenancy T-10442 in block C flat C5 at 14 Example Road, AB1 2CD.
+    (5.0 s)
+
+== c) gemini-3.6-flash (daily cap spent) -> gemini-3.5-flash-lite
+Model gemini-3.6-flash failed with status 429; falling back to the next model.
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Road, AB1 2CD'}
+Model gemini-3.6-flash failed with status 429; falling back to the next model.
+    [repairs_line] Your tenancy ID is T-10442, located in block C.
+    (1.2 s)
+
+== d) a model answering 503 -> gemini-3.5-flash-lite
+Model openai/busy-model failed with status 503; falling back to the next model.
+    [repairs_line] call look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+    [repairs_line] result look_up_tenancy: {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Road, AB1 2CD'}
+Model openai/busy-model failed with status 503; falling back to the next model.
+    [repairs_line] Your tenancy ID is T-10442, located in block C.
+    (1.2 s)
+    the busy model was tried 2 times in that one turn
+
+== e) misspelt 'gemini-3.5-flash-litee' -> gemini-3.5-flash-lite
+    turn FAILED: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.5-flash-litee is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the l
+
+tokens: 12 model calls, input 3404, output 378, thinking 0, total 3782

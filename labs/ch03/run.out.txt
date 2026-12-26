@@ -1,0 +1,15 @@
+
+=== one turn, every event
+session 2c4f208e..., model gemini-3.5-flash-lite
+
+event 1: author=hello_repairs invocation=e-4405c0f6... final=False
+   function_call  look_up_tenancy({'postcode': 'AB1 2CD', 'house_number': '14'})
+   usage  in 174, out 33
+event 2: author=hello_repairs invocation=e-4405c0f6... final=False
+   function_response  look_up_tenancy -> {'tenancy_id': 'T-10442', 'block': 'C', 'flat': 'C5', 'address': '14 Example Road, AB1 2CD'}
+event 3: author=hello_repairs invocation=e-4405c0f6... final=True
+   text  Your home is in block C.
+   usage  in 261, out 7
+
+the session now holds 4 events (the user's message is one of them)
+tokens: 2 model calls, input 435, output 40, thinking 0, total 475

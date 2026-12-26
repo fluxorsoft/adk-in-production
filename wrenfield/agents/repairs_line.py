@@ -45,9 +45,11 @@ def block_repeat_after_rejection(tool, args, tool_context):
     return None
 
 
-def build(model=None, with_rule: bool = True, name: str = "repairs_line") -> Agent:
+def build(model=None, confirm: bool = True, with_rule: bool = True, name: str = "repairs_line") -> Agent:
+    """confirm=False is chapter 5's first agent; chapter 6 adds the confirmation, then the rejection rule."""
     kw = dict(before_tool_callback=block_repeat_after_rejection, after_tool_callback=remember_rejection) \
-        if with_rule else {}
+        if (confirm and with_rule) else {}
+    raise_tool = FunctionTool(func=raise_repair, require_confirmation=True) if confirm else raise_repair
     return Agent(name=name, model=model or settings.model_chain(),
-                 instruction=INSTRUCTION + (REJECTION_RULE if with_rule else ""),
-                 tools=[look_up_tenancy, FunctionTool(func=raise_repair, require_confirmation=True)], **kw)
+                 instruction=INSTRUCTION + (REJECTION_RULE if (confirm and with_rule) else ""),
+                 tools=[look_up_tenancy, raise_tool], **kw)

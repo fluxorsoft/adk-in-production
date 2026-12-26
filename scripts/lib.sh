@@ -5,8 +5,7 @@ dc() { docker compose -f "$REPO/local/compose.yaml" "$@"; }
 say() { printf '\n=== %s\n' "$*"; }
 now() { date +%s; }
 # the lab's Python (the venv up.sh made); Windows venvs keep it in Scripts/
-py() {
-  if [ -x "$REPO/.venv/bin/python" ]; then "$REPO/.venv/bin/python" "$@"; else "$REPO/.venv/Scripts/python" "$@"; fi
-}
+PYBIN="$REPO/.venv/bin/python"; [ -x "$PYBIN" ] || PYBIN="$REPO/.venv/Scripts/python"
+py() { "$PYBIN" "$@"; }
 export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
