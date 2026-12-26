@@ -1,0 +1,50 @@
+== 1. tokens per lab (from the recorded outputs)
+  ch03/run.out.txt                2 calls  in     435  out     40  $0.0002 at list price
+  ch05/run.out.txt               12 calls  in   3,404  out    378  $0.0020 at list price
+  ch06/before-fix.out.txt        15 calls  in   8,364  out    632  $0.0041 at list price
+  ch06/run.out.txt               19 calls  in  10,359  out    806  $0.0051 at list price
+  ch07/run.out.txt                3 calls  in   1,567  out     93  $0.0007 at list price
+  ch08/run.out.txt                6 calls  in   2,508  out    180  $0.0012 at list price
+  ch09/run.out.txt               14 calls  in   6,728  out    534  $0.0034 at list price
+  ch10/run.out.txt                3 calls  in     197  out     34  $0.0001 at list price
+  ch11/run.out.txt                3 calls  in     303  out    114  $0.0004 at list price
+  ch12/run.out.txt                4 calls  in     402  out    149  $0.0005 at list price
+  ch15/run.out.txt               12 calls  in   5,773  out    417  $0.0028 at list price
+  ch16/run.out.txt                4 calls  in   1,405  out  1,754  $0.0048 at list price
+  ch18/run.out.txt                3 calls  in   1,563  out    101  $0.0007 at list price
+  ch19/first-run.out.txt         32 calls  in  15,466  out    797  $0.0066 at list price
+  ch19/run.out.txt               32 calls  in  15,464  out    774  $0.0066 at list price
+  ch21/run.out.txt                2 calls  in     193  out     68  $0.0002 at list price
+  all labs                      166 calls  in  74,131  out  6,871  thinking 0  $0.0394 at list price (paid tier); $0 on the free tier
+  not in this sum: ch14 (Live, billed by audio minute) and ch20 (adk eval reports token_usage_v1 per case,
+  and the judge's and simulator's calls are not in the agent's events)
+
+== 2. free-tier limits the labs met (429s in the recorded outputs)
+  ch04: one request each (a 429 here is the free tier's daily cap for that model)
+  ch04: gemini-3.6-flash         ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and
+  ch04: quotaId = GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  ch05: Model gemini-3.6-flash failed with status 429; falling back to the next model.
+  ch05: Model gemini-3.6-flash failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch06: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch09: (gemini-3.5-flash-lite answered 429; trying the next model)
+  ch19: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch19: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  ch19: Model gemini-3.5-flash-lite failed with status 429; falling back to the next model.
+  19 line(s)
+
+== 3. a day on the repairs line at list prices (paid tier)
+  1,000 x policy question (ch15)                   on gemini-3.5-flash-lite  $  0.55 a day, $  16.65 a month
+  1,000 x policy question (ch15)                   on gemini-3.1-flash-lite  $  0.41 a day, $  12.41 a month
+  1,000 x repair report with confirmation (ch06)   on gemini-3.5-flash-lite  $  1.02 a day, $  30.74 a month
+  1,000 x repair report with confirmation (ch06)   on gemini-3.1-flash-lite  $  0.76 a day, $  22.79 a month
+  1,000 voice calls (3 min caller audio, 1 min agent audio) on gemini-3.8-live  $ 33.00 a day
+  embeddings: 6 policy passages + 1 per question, about 50 tokens each: under $0.01 a day
