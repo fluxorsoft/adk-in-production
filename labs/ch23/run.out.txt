@@ -1,0 +1,92 @@
+
+=== 1. Gemini on Vertex AI: the global endpoint, then the agent's region and London
+
+== location global
+  gemini-3.8-flash          5.2 s  served as gemini-3.8-flash; in 12, out 32, thinking 388
+    A cold wall develops mould because warm, moist indoor air condenses into water droplets upon hitting the cold surface, creating the damp environment mould spores need to grow.
+  gemini-3.5-flash          2.5 s  served as gemini-3.5-flash; in 12, out 33, thinking 431
+  gemini-3.5-flash-lite     1.0 s  served as gemini-3.5-flash-lite; in 12, out 29, thinking 0
+  gemini-3.1-flash-lite     0.9 s  served as gemini-3.1-flash-lite; in 12, out 32, thinking 0
+
+== location europe-west1
+  gemini-3.8-flash          0.4 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.8-flash` was not f
+  gemini-3.5-flash          0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.5-flash` was not f
+  gemini-3.5-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.5-flash-lite` was 
+  gemini-3.1-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west1/publishers/google/models/gemini-3.1-flash-lite` was 
+
+== location europe-west2
+  gemini-3.8-flash          0.4 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west2/publishers/google/models/gemini-3.8-flash` was not f
+  gemini-3.5-flash          2.3 s  served as gemini-3.5-flash; in 12, out 33, thinking 461
+  gemini-3.5-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west2/publishers/google/models/gemini-3.5-flash-lite` was 
+  gemini-3.1-flash-lite     0.1 s  404 NOT_FOUND: Publisher model `projects/your-project-id/locations/europe-west2/publishers/google/models/gemini-3.1-flash-lite` was 
+
+The agent runs in europe-west1; its model is called at location 'global'. Two separate choices (wrenfield.gcp.model).
+
+=== 2. one service account per agent (least privilege)
+  exists  wrenfield-triage-agent
+    roles/aiplatform.user
+    roles/cloudtrace.agent
+    roles/logging.logWriter
+  exists  wrenfield-run-agent
+    roles/aiplatform.user
+    roles/logging.logWriter
+  exists  wrenfield-build
+    roles/logging.logWriter
+    roles/storage.objectViewer on gs://run-sources-your-project-id-europe-west2 only
+    roles/artifactregistry.writer on cloud-run-source-deploy (europe-west2) only
+
+=== 3. the triage graph on Cloud Run, London (europe-west2): adk deploy cloud_run
+  deployed in 102 s
+  spec:
+    template:
+      metadata:
+        annotations:
+          autoscaling.knative.dev/maxScale: '1'
+      spec:
+        serviceAccountName: wrenfield-run-agent@your-project-id.iam.gserviceaccount.com
+  status:
+    url: https://wrenfield-triage-xxxxxxxxxx-nw.a.run.app
+
+=== 4. without a token: refused
+  HTTP 403
+
+=== 5. a gas report (the first request starts an instance), the surveyor approves from a new process
+  session 12fe4e97-9010-4416-be0f-f2ffac9e3af8 (create: 0.4 s, HTTP 200)
+    [classify] {"category":"emergency","reason":"A strong smell of gas indicates a potential gas leak, which poses an imminent risk to health and safety."}
+    [triage] Emergency job raised: make safe by 2026-12-27T02:01+00:00 (24 hours).
+    [triage] call adk_request_input
+    POST /run: 5 events in 4.1 s (keys are camelCase: ['functionCall', 'text', 'thoughtSignature'])
+  pauses waiting (read from the camelCase JSON): 1
+  surveyor-07 answers 'approve' (a new process)
+    [triage] Job closed after sign-off by surveyor-07.
+    POST /run: 2 events in 0.3 s (keys are camelCase: ['text'])
+  {"category": "emergency", "job": "make-safe", "status": "closed", "surveyor_answer": "approve", "answered_by": "surveyor-07", "make_safe_by": "2026-12-27T02:01+00:00"} | waiting: 0
+
+===    the same again, warm
+  session 5f79f9d9-7832-48c0-b0ce-6663e4f835cc (create: 0.4 s, HTTP 200)
+    [classify] {"category":"damp_and_mould","reason":"The report concerns black mould spreading in the bedroom."}
+    [triage] Damp and mould job raised: surveyor to investigate by 2027-01-12 (10 working days).
+    [triage] call adk_request_input
+    POST /run: 5 events in 2.2 s (keys are camelCase: ['functionCall', 'text', 'thoughtSignature'])
+  pauses waiting (read from the camelCase JSON): 1
+
+=== 6. a new revision (any change does it): where did the sessions go?
+  Creating Revision...................................................................................................................................done
+  Routing traffic.....done
+  Done.
+  GET session: HTTP 404 {"detail":"Session not found"}
+  GET session: HTTP 404 {"detail":"Session not found"}
+  In-memory sessions live as long as the instance. Scale to zero, a new revision or a crash loses every
+  paused job: the mould job above waits for a surveyor who can no longer answer it. Chapter 24 keeps them.
+
+=== 7. the same graph on Agent Runtime (europe-west1): adk deploy agent_engine, its own service account
+  deployed in 183 s; the CLI's last line: Cleaning up the temp folder: ~/source/adk-in-production/out/cloud/build-runtime
+  engines named 'wrenfield-triage' in europe-west1: 1
+  projects/your-project-number/locations/europe-west1/reasoningEngines/1030586542365605888
+  runtime identity: wrenfield-triage-agent@your-project-id.iam.gserviceaccount.com
+  methods: ['async_add_session_to_memory', 'async_create_session', 'async_delete_artifact', 'async_delete_session', 'async_get_artifact_version', 'async_get_session', 'async_list_artifact_keys', 'async_list_artifact_versions', 'async_list_sessions', 'async_list_versions', 'async_load_artifact', 'async_save_artifact', 'async_search_memory', 'async_stream_query', 'create_session', 'delete_session', 'get_session', 'list_sessions', 'stream_query', 'streaming_agent_run_with_events']
+  session 4147659263596036096 (create: 1.6 s)
+    [classify] {"category":"emergency","reason":"Water dripping through a light fitting presents an immediate electrical and fire hazard, meeting the criteria for an emergency repair."}
+    [triage] Emergency job raised: make safe by 2026-12-27T02:05+00:00 (24 hours).
+    [triage] call adk_request_input (stream_query keys are snake_case)
+    (3.2 s to the pause)
