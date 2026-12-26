@@ -1,0 +1,55 @@
+
+=== 1. a fresh realm, the client as it is often first made (least privilege, no scope mappings)
+  realm wrenfield: roles surveyor, call_handler; users surveyor7, handler1; client repairs-line (consent required, fullScopeAllowed false, no scope mappings yet)
+
+=== 2. the real surveyor signs off: are the roles in the token?
+
+== surveyor7 tries to sign off job R-1000, consent: accept
+    (0.0 s)
+    paused: adk_request_credential; the person opens http://127.0.0.1:8180/realms/wrenfield/protocol/openid-connect/auth
+    consent screen shows 'Sign off repair jobs as yourself': True; surveyor7 chooses ACCEPT
+    callback: http://localhost:8765/callback?state=Fl51CUhXeoOY6idEWeI18psiSTDbLL&session_state=34250c94-bee8-ee6d-83aa-461ba5eaa9ad&iss=http%3A%2F%2F127.
+    token checked (signature, issuer, expiry): user surveyor7, wrenfield_roles []
+    [signoff] route -> refused
+    [signoff] refused: surveyor7 is not a surveyor; job stays open
+    (0.1 s)
+    state: {'status': 'refused: surveyor7 is not a surveyor; job stays open', 'attempted_by': 'surveyor7'}
+
+=== 3. the fix that keeps least privilege: map only the two repairs roles into the client's scope
+  scope mappings added: only surveyor and call_handler may reach repairs-line's tokens
+
+=== 4. surveyor accepts, call handler accepts, surveyor declines
+
+== surveyor7 tries to sign off job R-1000, consent: accept
+    (0.0 s)
+    paused: adk_request_credential; the person opens http://127.0.0.1:8180/realms/wrenfield/protocol/openid-connect/auth
+    consent screen shows 'Sign off repair jobs as yourself': True; surveyor7 chooses ACCEPT
+    callback: http://localhost:8765/callback?state=IThXF5NqhABAjRl8afZBwWmz5QNdTG&session_state=15c808a6-c65d-e5fa-43e3-6cce4de3e546&iss=http%3A%2F%2F127.
+    token checked (signature, issuer, expiry): user surveyor7, wrenfield_roles ['surveyor']
+    [signoff] route -> signed
+    [signoff] Job closed. Signed off by surveyor7 (identity checked against Keycloak's keys).
+    (0.1 s)
+    state: {'signed_by': 'surveyor7', 'signed_by_verified': True, 'status': 'closed'}
+
+== handler1 tries to sign off job R-1000, consent: accept
+    (0.0 s)
+    paused: adk_request_credential; the person opens http://127.0.0.1:8180/realms/wrenfield/protocol/openid-connect/auth
+    consent screen shows 'Sign off repair jobs as yourself': True; handler1 chooses ACCEPT
+    callback: http://localhost:8765/callback?state=lcawBX4HEvMcCRWBtJUFOpcqBpXsxE&session_state=3c0bb2d0-6f94-d364-8d41-f872dffbf8b3&iss=http%3A%2F%2F127.
+    token checked (signature, issuer, expiry): user handler1, wrenfield_roles ['call_handler']
+    [signoff] route -> refused
+    [signoff] refused: handler1 is not a surveyor; job stays open
+    (0.1 s)
+    state: {'status': 'refused: handler1 is not a surveyor; job stays open', 'attempted_by': 'handler1'}
+
+== surveyor7 tries to sign off job R-1000, consent: deny
+    (0.0 s)
+    paused: adk_request_credential; the person opens http://127.0.0.1:8180/realms/wrenfield/protocol/openid-connect/auth
+    consent screen shows 'Sign off repair jobs as yourself': True; surveyor7 chooses DENY
+    callback: http://localhost:8765/callback?error=access_denied&state=x9jm6t7IZoLUPQmJBCDvWk2N1TAJvq&iss=http%3A%2F%2F127.0.0.1%3A8180%2Frealms%2Fwrenfie
+Failed to exchange authorization code: missing_code: Missing 'code' in response.
+Failed to exchange authorization code: missing_code: Missing 'code' in response.
+    [signoff] route -> refused
+    [signoff] no identity: job stays open
+    (0.0 s)
+    state: {'status': 'no identity: job stays open'}
